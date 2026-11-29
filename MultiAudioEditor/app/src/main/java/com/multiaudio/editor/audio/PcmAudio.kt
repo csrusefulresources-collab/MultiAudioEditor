@@ -39,6 +39,18 @@ class PcmAudio(val sampleRate: Int, val channels: Int, val samples: ShortArray) 
         return PcmAudio(sampleRate, channels, out)
     }
 
+    /** Applies [transform] ONLY to [startMs, endMs); everything else stays untouched. */
+    fun applyRegion(startMs: Long, endMs: Long, transform: (PcmAudio) -> PcmAudio): PcmAudio {
+        val s = msToFrame(startMs)
+        val e = msToFrame(endMs).coerceAtLeast(s)
+        val region = PcmAudio(sampleRate, channels, samples.copyOfRange(s * channels, e * channels))
+        val res = transform(region)
+        check(res.channels == channels && res.samples.size == region.samples.size) { "Effect length mismatch" }
+        val out = samples.copyOf()
+        System.arraycopy(res.samples, 0, out, s * channels, res.samples.size)
+        return PcmAudio(sampleRate, channels, out)
+    }
+
     fun toStereo(): PcmAudio = if (channels == 2) this else convertTo(sampleRate, 2)
 
     fun convertTo(rate: Int, ch: Int): PcmAudio {

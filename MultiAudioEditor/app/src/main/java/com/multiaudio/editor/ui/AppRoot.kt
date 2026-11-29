@@ -8,7 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.multiaudio.editor.MainViewModel
 
-enum class Screen { HOME, SELECTION }
+enum class Screen { HOME, SELECTION, MIX }
 
 @Composable
 fun AppRoot(viewModel: MainViewModel) {
@@ -19,9 +19,14 @@ fun AppRoot(viewModel: MainViewModel) {
     when (screen) {
         Screen.HOME -> HomeScreen(
             viewModel = viewModel,
-            onOpenSelection = { screen = Screen.SELECTION }
+            onOpenSelection = { screen = Screen.SELECTION },
+            onOpenMix = { screen = Screen.MIX }
         )
         Screen.SELECTION -> SelectionScreen(
+            vm = viewModel,
+            onBack = { screen = Screen.HOME }
+        )
+        Screen.MIX -> MixScreen(
             vm = viewModel,
             onBack = { screen = Screen.HOME }
         )

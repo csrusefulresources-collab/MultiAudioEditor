@@ -1,7 +1,5 @@
 package com.multiaudio.editor.ui
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,7 +50,7 @@ fun SelectionScreen(vm: MainViewModel, onBack: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     MessageEffect(vm, snackbar)
 
-    DisposableEffect(Unit) { onDispose { vm.stopPlayback() } }
+    DisposableEffect(Unit) { onDispose { vm.stopAllPlayback() } }
 
     val audio = vm.selectedAudio
 
@@ -78,69 +76,22 @@ fun SelectionScreen(vm: MainViewModel, onBack: () -> Unit) {
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Name + total duration
                 Text(audio.name, style = MaterialTheme.typography.titleMedium)
                 Text("Total Duration: ${formatDuration(audio.durationMs)}")
 
-                // Playhead
-                var dragging by remember { mutableStateOf(false) }
-                var dragValue by remember { mutableFloatStateOf(0f) }
-                Text(
-                    "Current Position: ${formatDuration(if (dragging) dragValue.toLong() else vm.positionMs)}",
-                    fontWeight = FontWeight.Bold
-                )
-                Slider(
-                    value = if (dragging) dragValue else vm.positionMs.toFloat(),
-                    onValueChange = { dragging = true; dragValue = it },
-                    onValueChangeFinished = { dragging = false; vm.seekTo(dragValue.toLong()) },
-                    valueRange = 0f..audio.durationMs.toFloat().coerceAtLeast(1f)
-                )
-
+                PlayheadSection(vm, audio)
                 HorizontalDivider()
 
-                if (vm.selectionMode == SelectionMode.MARKER) {
-                    MarkerSection(vm, audio)
-                } else {
-                    TypingSection(vm, audio)
-                }
+                if (vm.selectionMode == SelectionMode.MARKER) MarkerSection(vm, audio)
+                else TypingSection(vm, audio)
 
                 HorizontalDivider()
-
-                // Jump buttons
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = { vm.moveStartToBeginning() },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 6.dp)
-                    ) { Text("Move Start to Beginning", fontSize = 12.sp, textAlign = TextAlign.Center) }
-                    OutlinedButton(
-                        onClick = { vm.moveFinishToEnd() },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 6.dp)
-                    ) { Text("Move Finish to End", fontSize = 12.sp, textAlign = TextAlign.Center) }
-                }
-
-                // Universal media controls
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = { vm.rewind() },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 4.dp)
-                    ) { Text("<< Rewind\n10 sec", fontSize = 12.sp, textAlign = TextAlign.Center) }
-                    Button(
-                        onClick = { vm.togglePlay() },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 4.dp)
-                    ) { Text(if (vm.isPlaying) "Pause" else "Play", fontSize = 14.sp) }
-                    OutlinedButton(
-                        onClick = { vm.fastForward() },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 4.dp)
-                    ) { Text("Fast Forward\n10 sec >>", fontSize = 12.sp, textAlign = TextAlign.Center) }
-                }
+                JumpButtons(vm)
+                MediaControls(vm)
 
                 Spacer(Modifier.padding(2.dp))
 
+                // Save: keeps the selection and returns to the Home screen
                 Button(
                     onClick = {
                         vm.confirmSelection()
@@ -153,10 +104,67 @@ fun SelectionScreen(vm: MainViewModel, onBack: () -> Unit) {
     }
 }
 
+// ------------------------- shared pieces (also used by Mix) -------------------------
+
+@Composable
+internal fun PlayheadSection(vm: MainViewModel, audio: AudioItem) {
+    var dragging by remember { mutableStateOf(false) }
+    var dragValue by remember { mutableFloatStateOf(0f) }
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            "Current Position: ${formatDuration(if (dragging) dragValue.toLong() else vm.positionMs)}",
+            fontWeight = FontWeight.Bold
+        )
+        Slider(
+            value = if (dragging) dragValue else vm.positionMs.toFloat(),
+            onValueChange = { dragging = true; dragValue = it },
+            onValueChangeFinished = { dragging = false; vm.seekTo(dragValue.toLong()) },
+            valueRange = 0f..audio.durationMs.toFloat().coerceAtLeast(1f)
+        )
+    }
+}
+
+@Composable
+internal fun JumpButtons(vm: MainViewModel) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(
+            onClick = { vm.moveStartToBeginning() },
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 6.dp)
+        ) { Text("Move Start to Beginning", fontSize = 12.sp, textAlign = TextAlign.Center) }
+        OutlinedButton(
+            onClick = { vm.moveFinishToEnd() },
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 6.dp)
+        ) { Text("Move Finish to End", fontSize = 12.sp, textAlign = TextAlign.Center) }
+    }
+}
+
+@Composable
+internal fun MediaControls(vm: MainViewModel) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(
+            onClick = { vm.rewind() },
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 4.dp)
+        ) { Text("<< Rewind\n10 sec", fontSize = 12.sp, textAlign = TextAlign.Center) }
+        Button(
+            onClick = { vm.togglePlay() },
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 4.dp)
+        ) { Text(if (vm.isPlaying) "Pause" else "Play", fontSize = 14.sp) }
+        OutlinedButton(
+            onClick = { vm.fastForward() },
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 4.dp)
+        ) { Text("Fast Forward\n10 sec >>", fontSize = 12.sp, textAlign = TextAlign.Center) }
+    }
+}
+
 // ------------------------- Marker mode -------------------------
 
 @Composable
-private fun MarkerSection(vm: MainViewModel, a: AudioItem) {
+internal fun MarkerSection(vm: MainViewModel, a: AudioItem) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         MarkerBlock(
             title = "Start Marker",
@@ -207,7 +215,7 @@ private fun MarkerBlock(
 // ------------------------- Typing mode -------------------------
 
 @Composable
-private fun TypingSection(vm: MainViewModel, a: AudioItem) {
+internal fun TypingSection(vm: MainViewModel, a: AudioItem) {
     var editing by remember { mutableStateOf(0) } // 1 = start, 2 = end
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {

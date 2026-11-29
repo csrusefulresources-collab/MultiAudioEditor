@@ -32,3 +32,10 @@ fun stepLabel(ms: Long): String = when {
     ms < 60_000L -> (ms / 1000).let { if (it == 1L) "1 second" else "$it seconds" }
     else -> (ms / 60_000).let { if (it == 1L) "1 minute" else "$it minutes" }
 }
+
+/** An Echo/Reverb chosen in the Effects panel, waiting for Preview / Apply. */
+class PendingEffect(
+    val name: String,
+    /** Receives the selected region only (stereo) and returns the processed region (same length). */
+    val transform: (com.multiaudio.editor.audio.PcmAudio) -> com.multiaudio.editor.audio.PcmAudio
+)

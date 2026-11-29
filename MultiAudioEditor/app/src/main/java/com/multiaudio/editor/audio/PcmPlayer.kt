@@ -18,12 +18,20 @@ class PcmPlayer {
     private var job: Job? = null
     private val main = Handler(Looper.getMainLooper())
 
-    fun play(audio: PcmAudio, fromMs: Long, onPosition: (Long) -> Unit, onFinished: () -> Unit) {
+    /** Plays [fromMs] .. [toMs] (null = until the end of the audio). */
+    fun play(
+        audio: PcmAudio,
+        fromMs: Long,
+        toMs: Long?,
+        onPosition: (Long) -> Unit,
+        onFinished: () -> Unit
+    ) {
         stop()
         val ch = audio.channels
         val sr = audio.sampleRate
         val startFrame = audio.msToFrame(fromMs)
-        if (startFrame >= audio.frames) {
+        val endFrame = if (toMs == null) audio.frames else audio.msToFrame(toMs)
+        if (startFrame >= endFrame) {
             onFinished()
             return
         }
@@ -56,17 +64,17 @@ class PcmPlayer {
             try {
                 track.play()
                 var frame = startFrame
-                while (j.active && frame < audio.frames) {
-                    val n = min(4096, audio.frames - frame)
+                while (j.active && frame < endFrame) {
+                    val n = min(4096, endFrame - frame)
                     val written = track.write(audio.samples, frame * ch, n * ch)
                     if (written <= 0) break
                     frame += written / ch
-                    val played = min(startFrame + track.playbackHeadPosition, audio.frames)
+                    val played = min(startFrame + track.playbackHeadPosition, endFrame)
                     j.frame = played
                     if (j.active) main.post { if (j.active) onPosition(played * 1000L / sr) }
                 }
                 if (j.active) {
-                    val target = audio.frames - startFrame
+                    val target = endFrame - startFrame
                     val deadline = System.currentTimeMillis() + 1500
                     while (j.active && track.playbackHeadPosition < target &&
                         System.currentTimeMillis() < deadline

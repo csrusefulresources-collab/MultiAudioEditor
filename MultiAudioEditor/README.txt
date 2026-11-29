@@ -7,3 +7,5 @@ Step 2: Selection screen (Marker + Typing), playback (Play/Pause, +-10s), Edit p
         (Trim, Delete, Copy, Cut, Paste, Echo presets + Custom, stereo), Save (WAV).
 Step 3 (v0.3): Selection "Save" returns to Home; import progress bar with %;
         empty-list heading removed; Home "Save" button (appears after editing) exports WAV.
+Step 4 (v0.4): Effects menu (Echo, Reverb presets, Mix), Play 1/2/3/Stop, effects + mix only on the
+        selected part (preview + apply), volume sliders -40..100, music loop/start point. Save = whole audio.

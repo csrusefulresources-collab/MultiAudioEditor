@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.multiaudio.editor.MainViewModel
 import com.multiaudio.editor.SelectionMode
 import com.multiaudio.editor.formatDuration
@@ -51,12 +52,14 @@ import com.multiaudio.editor.formatDuration
 @Composable
 fun HomeScreen(
     viewModel: MainViewModel,
-    onOpenSelection: () -> Unit
+    onOpenSelection: () -> Unit,
+    onOpenMix: () -> Unit
 ) {
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     var showSettings by remember { mutableStateOf(false) }
     var showEdit by rememberSaveable { mutableStateOf(false) }
+    var showEffects by rememberSaveable { mutableStateOf(false) }
 
     MessageEffect(viewModel, snackbar)
 
@@ -143,6 +146,39 @@ fun HomeScreen(
                 }
             }
 
+            // Effects button + playback buttons on its right
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (showEffects) {
+                            Button(
+                                onClick = { showEffects = false },
+                                modifier = Modifier.weight(1.5f),
+                                contentPadding = PaddingValues(horizontal = 2.dp)
+                            ) { Text("Effects", fontSize = 12.sp, maxLines = 1) }
+                        } else {
+                            OutlinedButton(
+                                onClick = { showEffects = true },
+                                modifier = Modifier.weight(1.5f),
+                                contentPadding = PaddingValues(horizontal = 2.dp)
+                            ) { Text("Effects", fontSize = 12.sp, maxLines = 1) }
+                        }
+                        PlayBtn("Play 1") { viewModel.play1() }
+                        PlayBtn("Play 2") { viewModel.play2() }
+                        PlayBtn("Play 3") { viewModel.play3() }
+                        PlayBtn("Stop") { viewModel.stopAllPlayback() }
+                    }
+                    if (viewModel.isPlaying) {
+                        Text(
+                            "Playing: ${formatDuration(viewModel.positionMs)}",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    } else if (viewModel.isPreviewPlaying) {
+                        Text("Preview chal raha hai...", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+
             // Import progress (with percentage) or generic busy bar
             if (viewModel.importing) {
                 item {
@@ -175,6 +211,10 @@ fun HomeScreen(
 
             if (showEdit) {
                 item { EditPanel(viewModel) }
+            }
+
+            if (showEffects) {
+                item { EffectsPanel(viewModel) { if (viewModel.openMix()) onOpenMix() } }
             }
 
             // Heading + list only when something is imported
@@ -267,4 +307,13 @@ private fun SettingsDialog(
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } }
     )
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.PlayBtn(text: String, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.weight(1f),
+        contentPadding = PaddingValues(horizontal = 2.dp)
+    ) { Text(text, fontSize = 11.sp, maxLines = 1) }
 }
