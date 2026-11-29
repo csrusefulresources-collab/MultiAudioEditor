@@ -498,8 +498,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         musicPositionMs = 0L
     }
 
-    fun setMixApplyAll(v: Boolean) { mixApplyAll = v }
-    fun setMixLoop(v: Boolean) { mixLoop = v }
+    fun updateMixApplyAll(v: Boolean) { mixApplyAll = v }
+    fun updateMixLoop(v: Boolean) { mixLoop = v }
     fun setMusicVol(v: Int) { mixMusicVol = v.coerceIn(VOL_MIN, VOL_MAX) }
     fun setAudioVol(v: Int) { mixAudioVol = v.coerceIn(VOL_MIN, VOL_MAX) }
 

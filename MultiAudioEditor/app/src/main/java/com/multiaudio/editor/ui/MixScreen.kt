@@ -83,7 +83,7 @@ fun MixScreen(vm: MainViewModel, onBack: () -> Unit) {
 
                 // ---- Which part of the audio gets the music ----
                 Text("Music kis hisse par lagani hai", style = MaterialTheme.typography.titleSmall)
-                SwitchRow("All (poori audio par music)", vm.mixApplyAll) { vm.setMixApplyAll(it) }
+                SwitchRow("All (poori audio par music)", vm.mixApplyAll) { vm.updateMixApplyAll(it) }
                 if (vm.mixApplyAll) {
                     Text("Music poori audio par lagegi.", style = MaterialTheme.typography.bodySmall)
                 } else {
@@ -133,7 +133,7 @@ fun MixScreen(vm: MainViewModel, onBack: () -> Unit) {
                     }
                 }
 
-                SwitchRow("Loop (music chhoti ho to baar baar repeat)", vm.mixLoop) { vm.setMixLoop(it) }
+                SwitchRow("Loop (music chhoti ho to baar baar repeat)", vm.mixLoop) { vm.updateMixLoop(it) }
 
                 HorizontalDivider()
 
