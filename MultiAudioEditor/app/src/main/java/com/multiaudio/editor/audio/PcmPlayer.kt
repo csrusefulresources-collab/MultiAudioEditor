@@ -7,7 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import kotlin.math.min
 
-/** Streams in-memory PCM through AudioTrack. Callbacks run on the main thread. */
+/** Streams PCM through AudioTrack. Callbacks run on the main thread. */
 class PcmPlayer {
 
     private class Job(val sampleRate: Int) {
@@ -26,11 +26,34 @@ class PcmPlayer {
         onPosition: (Long) -> Unit,
         onFinished: () -> Unit
     ) {
-        stop()
         val ch = audio.channels
-        val sr = audio.sampleRate
         val startFrame = audio.msToFrame(fromMs)
         val endFrame = if (toMs == null) audio.frames else audio.msToFrame(toMs)
+        playLive(
+            audio.sampleRate, ch, startFrame, endFrame, 4096,
+            fill = { f, n, dst -> System.arraycopy(audio.samples, f * ch, dst, 0, n * ch) },
+            onPosition = onPosition,
+            onFinished = onFinished
+        )
+    }
+
+    /**
+     * Plays frames [startFrame, endFrame) produced on the fly by [fill].
+     * Used for the live Mix preview: volume changes are heard immediately.
+     */
+    fun playLive(
+        sampleRate: Int,
+        channels: Int,
+        startFrame: Int,
+        endFrame: Int,
+        chunkFrames: Int,
+        fill: (startFrame: Int, frames: Int, dst: ShortArray) -> Unit,
+        onPosition: (Long) -> Unit,
+        onFinished: () -> Unit
+    ) {
+        stop()
+        val ch = channels
+        val sr = sampleRate
         if (startFrame >= endFrame) {
             onFinished()
             return
@@ -63,10 +86,12 @@ class PcmPlayer {
             var finished = false
             try {
                 track.play()
+                val buf = ShortArray(chunkFrames * ch)
                 var frame = startFrame
                 while (j.active && frame < endFrame) {
-                    val n = min(4096, endFrame - frame)
-                    val written = track.write(audio.samples, frame * ch, n * ch)
+                    val n = min(chunkFrames, endFrame - frame)
+                    fill(frame, n, buf)
+                    val written = track.write(buf, 0, n * ch)
                     if (written <= 0) break
                     frame += written / ch
                     val played = min(startFrame + track.playbackHeadPosition, endFrame)

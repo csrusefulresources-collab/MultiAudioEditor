@@ -40,7 +40,7 @@ object AudioDecoder {
         }
         if (trackIndex < 0 || format == null) {
             extractor.release()
-            throw IllegalStateException("Audio track nahi mila")
+            throw IllegalStateException("No audio track found")
         }
         extractor.selectTrack(trackIndex)
 
@@ -119,7 +119,7 @@ object AudioDecoder {
             arr = out
             channels = 2
         }
-        if (arr.size < channels) throw IllegalStateException("Audio khali hai")
+        if (arr.size < channels) throw IllegalStateException("The audio is empty")
         return PcmAudio(sampleRate, channels, arr)
     }
 }

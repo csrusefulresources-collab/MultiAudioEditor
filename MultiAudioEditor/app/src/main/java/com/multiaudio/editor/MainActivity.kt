@@ -13,6 +13,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ErrorLog.init(this)
+        ErrorLog.enabled = getSharedPreferences(MainViewModel.PREFS, MODE_PRIVATE)
+            .getBoolean(MainViewModel.KEY_ERROR_LOG, false)
+        ErrorLog.installCrashHandler()
         setContent {
             MultiAudioEditorTheme {
                 AppRoot(viewModel)

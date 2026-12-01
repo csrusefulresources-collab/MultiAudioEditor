@@ -89,8 +89,8 @@ fun TimeInputDialog(
                 val mss = ms.toLongOrNull() ?: 0L
                 val total = hh * 3_600_000L + mm * 60_000L + ss * 1000L + mss
                 when {
-                    mm >= 60 || ss >= 60 -> error = "Minutes aur Seconds 0 se 59 tak hon."
-                    total > durationMs -> error = "Time audio ki duration se zyada hai."
+                    mm >= 60 || ss >= 60 -> error = "Minutes and seconds must be between 0 and 59."
+                    total > durationMs -> error = "The time is longer than the audio duration."
                     else -> onOk(total)
                 }
             }) { Text("OK") }

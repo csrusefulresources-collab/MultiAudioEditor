@@ -9,3 +9,7 @@ Step 3 (v0.3): Selection "Save" returns to Home; import progress bar with %;
         empty-list heading removed; Home "Save" button (appears after editing) exports WAV.
 Step 4 (v0.4): Effects menu (Echo, Reverb presets, Mix), Play 1/2/3/Stop, effects + mix only on the
         selected part (preview + apply), volume sliders -40..100, music loop/start point. Save = whole audio.
+Step 5 (v0.5): focused windows + back stack, fast preview, save progress %, Jieshuo/TalkBack support,
+        English messages, Mix (music = bed, audio over it at Start Marker), live volume sliders, Audio Ducking,
+        Play Mode combo, Undo/Redo, close audio (long press), export settings (WAV, FLAC, M4A, AAC, OGG/Opus),
+        ask-before-saving + default folder, APK error log. minSdk 26.

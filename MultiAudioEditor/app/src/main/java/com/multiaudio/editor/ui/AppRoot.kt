@@ -8,27 +8,34 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.multiaudio.editor.MainViewModel
 
-enum class Screen { HOME, SELECTION, MIX }
+enum class Screen { HOME, SELECTION, EDIT, EFFECTS, ECHO, REVERB, DUCKING, MIX, SETTINGS }
 
+/** Simple back stack: every Back goes exactly one step back (Echo -> Effects -> Home). */
 @Composable
-fun AppRoot(viewModel: MainViewModel) {
-    var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
+fun AppRoot(vm: MainViewModel) {
+    var stackStr by rememberSaveable { mutableStateOf("HOME") }
+    val stack = stackStr.split(",")
+        .mapNotNull { runCatching { Screen.valueOf(it) }.getOrNull() }
+        .ifEmpty { listOf(Screen.HOME) }
+    val current = stack.last()
 
-    BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
+    fun push(s: Screen) { stackStr = (stack + s).joinToString(",") { it.name } }
+    fun pop() { if (stack.size > 1) stackStr = stack.dropLast(1).joinToString(",") { it.name } }
 
-    when (screen) {
+    BackHandler(enabled = stack.size > 1) { pop() }
+
+    when (current) {
         Screen.HOME -> HomeScreen(
-            viewModel = viewModel,
-            onOpenSelection = { screen = Screen.SELECTION },
-            onOpenMix = { screen = Screen.MIX }
+            vm = vm,
+            onOpen = { push(it) }
         )
-        Screen.SELECTION -> SelectionScreen(
-            vm = viewModel,
-            onBack = { screen = Screen.HOME }
-        )
-        Screen.MIX -> MixScreen(
-            vm = viewModel,
-            onBack = { screen = Screen.HOME }
-        )
+        Screen.SELECTION -> SelectionScreen(vm) { pop() }
+        Screen.EDIT -> EditScreen(vm) { pop() }
+        Screen.EFFECTS -> EffectsScreen(vm, onOpen = { push(it) }, onBack = { pop() })
+        Screen.ECHO -> EchoScreen(vm) { pop() }
+        Screen.REVERB -> ReverbScreen(vm) { pop() }
+        Screen.DUCKING -> MixScreen(vm, ducking = true) { pop() }
+        Screen.MIX -> MixScreen(vm, ducking = false) { pop() }
+        Screen.SETTINGS -> SettingsScreen(vm) { pop() }
     }
 }

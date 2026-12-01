@@ -15,6 +15,12 @@ data class AudioItem(
     val durationMs: Long get() = pcm.durationMs
 }
 
+enum class PlayMode(val label: String, val shortLabel: String) {
+    CONTINUE("Continue Playing (All Audio)", "Continue"),
+    SELECTION("Selection", "Selection"),
+    RESUME("Beginning / Resume", "Resume")
+}
+
 enum class SelectionMode(val label: String) {
     TYPING("Typing"),
     MARKER("Marker")
