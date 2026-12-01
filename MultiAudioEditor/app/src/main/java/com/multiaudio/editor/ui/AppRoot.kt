@@ -1,0 +1,41 @@
+package com.multiaudio.editor.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.multiaudio.editor.MainViewModel
+
+enum class Screen { HOME, SELECTION, EDIT, EFFECTS, ECHO, REVERB, DUCKING, MIX, SETTINGS }
+
+/** Simple back stack: every Back goes exactly one step back (Echo -> Effects -> Home). */
+@Composable
+fun AppRoot(vm: MainViewModel) {
+    var stackStr by rememberSaveable { mutableStateOf("HOME") }
+    val stack = stackStr.split(",")
+        .mapNotNull { runCatching { Screen.valueOf(it) }.getOrNull() }
+        .ifEmpty { listOf(Screen.HOME) }
+    val current = stack.last()
+
+    fun push(s: Screen) { stackStr = (stack + s).joinToString(",") { it.name } }
+    fun pop() { if (stack.size > 1) stackStr = stack.dropLast(1).joinToString(",") { it.name } }
+
+    BackHandler(enabled = stack.size > 1) { pop() }
+
+    when (current) {
+        Screen.HOME -> HomeScreen(
+            vm = vm,
+            onOpen = { push(it) }
+        )
+        Screen.SELECTION -> SelectionScreen(vm) { pop() }
+        Screen.EDIT -> EditScreen(vm) { pop() }
+        Screen.EFFECTS -> EffectsScreen(vm, onOpen = { push(it) }, onBack = { pop() })
+        Screen.ECHO -> EchoScreen(vm) { pop() }
+        Screen.REVERB -> ReverbScreen(vm) { pop() }
+        Screen.DUCKING -> MixScreen(vm, ducking = true) { pop() }
+        Screen.MIX -> MixScreen(vm, ducking = false) { pop() }
+        Screen.SETTINGS -> SettingsScreen(vm) { pop() }
+    }
+}

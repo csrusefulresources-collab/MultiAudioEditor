@@ -1,0 +1,169 @@
+package com.multiaudio.editor.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.multiaudio.editor.MainViewModel
+import kotlin.math.roundToInt
+
+@Composable
+fun SectionTitle(text: String) {
+    Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+}
+
+/**
+ * Volume in percent (-40..100). The slider moves in 5% steps, the Decrease / Increase buttons in 1% steps.
+ * The value is read live, so it is also applied immediately while a preview is playing.
+ */
+@Composable
+fun VolumeControl(title: String, value: Int, onChange: (Int) -> Unit) {
+    val desc = "${if (value > 0) "+" else ""}$value percent"
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text("$title: ${if (value > 0) "+" else ""}$value%", fontWeight = FontWeight.Bold)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            OutlinedButton(
+                onClick = { onChange(value - 1) },
+                modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Decrease $title by 1 percent" },
+                contentPadding = PaddingValues(horizontal = 6.dp)
+            ) { Text("Decrease\n-1%", fontSize = 11.sp, lineHeight = 13.sp, textAlign = TextAlign.Center) }
+
+            Slider(
+                value = value.toFloat(),
+                onValueChange = { onChange(it.roundToInt()) },
+                valueRange = MainViewModel.VOL_MIN.toFloat()..MainViewModel.VOL_MAX.toFloat(),
+                steps = 27,
+                modifier = Modifier.weight(1f).semantics {
+                    contentDescription = title
+                    stateDescription = desc
+                }
+            )
+
+            OutlinedButton(
+                onClick = { onChange(value + 1) },
+                modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Increase $title by 1 percent" },
+                contentPadding = PaddingValues(horizontal = 6.dp)
+            ) { Text("Increase\n+1%", fontSize = 11.sp, lineHeight = 13.sp, textAlign = TextAlign.Center) }
+        }
+    }
+}
+
+@Composable
+fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(label, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Checkbox(checked = checked, onCheckedChange = null)
+        Text(label, modifier = Modifier.padding(start = 8.dp))
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SimpleCombo(
+    label: String,
+    options: List<String>,
+    index: Int,
+    onChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    display: List<String>? = null
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val full = options.getOrElse(index) { "" }
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }, modifier = modifier) {
+        OutlinedTextField(
+            value = display?.getOrNull(index) ?: full,
+            onValueChange = {},
+            readOnly = true,
+            singleLine = true,
+            label = { Text(label) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier.menuAnchor().fillMaxWidth().semantics { contentDescription = "$label, $full" }
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.forEachIndexed { i, o ->
+                DropdownMenuItem(text = { Text(o) }, onClick = { onChange(i); expanded = false })
+            }
+        }
+    }
+}
+
+/** Progress card with a percentage. The screen reader announces every 10%, not every 1%. */
+@Composable
+fun ProgressCard(title: String, progress: Float) {
+    val p = progress.coerceIn(0f, 1f)
+    val pct = (p * 100).toInt()
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyMedium)
+            LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
+            Text(
+                "$pct%",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics {
+                    contentDescription = "Progress ${pct / 10 * 10} percent"
+                    liveRegion = LiveRegionMode.Polite
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun OptBtn(text: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+    val m = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics {
+        if (selected) stateDescription = "Selected"
+    }
+    if (selected) Button(onClick = onClick, enabled = enabled, modifier = m) { Text(text) }
+    else OutlinedButton(onClick = onClick, enabled = enabled, modifier = m) { Text(text) }
+}

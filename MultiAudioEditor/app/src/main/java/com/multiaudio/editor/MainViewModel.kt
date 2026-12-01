@@ -1,0 +1,812 @@
+package com.multiaudio.editor
+
+import android.app.Application
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.net.Uri
+import android.provider.DocumentsContract
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.multiaudio.editor.audio.AudioDecoder
+import com.multiaudio.editor.audio.AudioExporter
+import com.multiaudio.editor.audio.DuckParams
+import com.multiaudio.editor.audio.DuckPresets
+import com.multiaudio.editor.audio.ExportFormat
+import com.multiaudio.editor.audio.ExportSettings
+import com.multiaudio.editor.audio.MixSource
+import com.multiaudio.editor.audio.PcmAudio
+import com.multiaudio.editor.audio.PcmPlayer
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import kotlin.math.max
+import kotlin.math.min
+
+class MainViewModel(app: Application) : AndroidViewModel(app) {
+
+    companion object {
+        const val MAX_AUDIOS = 4
+        const val SKIP_MS = 10_000L
+        const val PREVIEW_MS = 10_000L
+        const val VOL_MIN = -40
+        const val VOL_MAX = 100
+        const val MIX_NONE = -1L
+        private const val MAX_UNDO = 10
+        private const val MAX_UNDO_BYTES = 160L * 1024 * 1024
+        const val PREFS = "multi_audio_prefs"
+        const val KEY_ERROR_LOG = "error_log"
+        private const val KEY_MODE = "selection_mode"
+        private const val KEY_FORMAT = "export_format"
+        private const val KEY_BITRATE = "export_bitrate"
+        private const val KEY_RATE = "export_rate"
+        private const val KEY_CHANNELS = "export_channels"
+        private const val KEY_ASK = "ask_before_saving"
+        private const val KEY_FOLDER = "default_folder"
+    }
+
+    private class EditResult(val pcm: PcmAudio, val startMs: Long, val endMs: Long, val clip: PcmAudio? = null)
+    private class Snap(val pcm: PcmAudio, val startMs: Long, val endMs: Long, val edited: Boolean)
+    private class History {
+        val undo = ArrayDeque<Snap>()
+        val redo = ArrayDeque<Snap>()
+    }
+
+    private val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private val player = PcmPlayer()
+    private val previewPlayer = PcmPlayer()
+    private val histories = mutableMapOf<Long, History>()
+    private var nextId = 1L
+    private var pausedMs: Long? = null
+
+    @Volatile private var liveMusicGain = 1f
+    @Volatile private var liveAudioGain = 1f
+    private var musicCacheSrc: PcmAudio? = null
+    private var musicCacheRate = 0
+    private var musicCacheCh = 0
+    private var musicCache: PcmAudio? = null
+
+    // ---- state ----
+    var audios by mutableStateOf<List<AudioItem>>(emptyList()); private set
+    var selectedIndex by mutableStateOf<Int?>(null); private set
+    var selectionMode by mutableStateOf(
+        runCatching { SelectionMode.valueOf(prefs.getString(KEY_MODE, null) ?: "") }.getOrDefault(SelectionMode.MARKER)
+    ); private set
+    var message by mutableStateOf<String?>(null); private set
+    var isBusy by mutableStateOf(false); private set
+    var busyText by mutableStateOf(""); private set
+    var clipboard by mutableStateOf<PcmAudio?>(null); private set
+    var positionMs by mutableStateOf(0L); private set
+    var isPlaying by mutableStateOf(false); private set
+    var playMode by mutableStateOf(PlayMode.RESUME); private set
+    var importProgress by mutableStateOf(-1f); private set
+    var importLabel by mutableStateOf(""); private set
+    var exportProgress by mutableStateOf(-1f); private set
+    var undoCount by mutableStateOf(0); private set
+    var redoCount by mutableStateOf(0); private set
+
+    // effects
+    var pendingEffect by mutableStateOf<PendingEffect?>(null); private set
+    var isPreviewPlaying by mutableStateOf(false); private set
+
+    // mix / ducking
+    var mixSourceId by mutableStateOf(MIX_NONE); private set
+    var mixMusicStartMs by mutableStateOf(0L); private set
+    var mixMusicVol by mutableStateOf(0); private set
+    var mixAudioVol by mutableStateOf(0); private set
+    var mixLoop by mutableStateOf(false); private set
+    var musicPositionMs by mutableStateOf(0L); private set
+    var isMusicPlaying by mutableStateOf(false); private set
+    var duckPresetIndex by mutableStateOf(0); private set
+    var duckAmount by mutableStateOf(70); private set
+
+    // export / settings
+    var exportFormat by mutableStateOf(
+        runCatching { ExportFormat.valueOf(prefs.getString(KEY_FORMAT, null) ?: "") }.getOrDefault(ExportFormat.WAV)
+    ); private set
+    var exportBitrate by mutableStateOf(prefs.getInt(KEY_BITRATE, 128)); private set
+    var exportSampleRate by mutableStateOf(prefs.getInt(KEY_RATE, 44100)); private set
+    var exportChannels by mutableStateOf(prefs.getInt(KEY_CHANNELS, 2)); private set
+    var askBeforeSaving by mutableStateOf(prefs.getBoolean(KEY_ASK, true)); private set
+    var defaultFolderUri by mutableStateOf(prefs.getString(KEY_FOLDER, null)); private set
+    var errorLogEnabled by mutableStateOf(prefs.getBoolean(KEY_ERROR_LOG, false)); private set
+
+    init {
+        ErrorLog.init(app)
+        ErrorLog.enabled = errorLogEnabled
+    }
+
+    val selectedAudio: AudioItem? get() = audios.getOrNull(selectedIndex ?: -1)
+    val importing: Boolean get() = importProgress >= 0f
+    val exporting: Boolean get() = exportProgress >= 0f
+    val hasEdits: Boolean get() = audios.any { it.edited }
+    val defaultFolderName: String
+        get() = defaultFolderUri?.let {
+            runCatching { Uri.decode(Uri.parse(it).lastPathSegment ?: it) }.getOrDefault(it)
+        } ?: "Not set"
+
+    fun clearMessage() { message = null }
+    fun showMessage(text: String) { message = text }
+
+    private fun fail(feature: String, t: Throwable, userMessage: String? = null) {
+        ErrorLog.log(feature, t)
+        message = userMessage
+            ?: if (t is IllegalStateException && !t.message.isNullOrBlank()) t.message
+            else "$feature failed: ${t.message ?: t.javaClass.simpleName}"
+    }
+
+    // ---------------- settings ----------------
+
+    fun updateSelectionMode(mode: SelectionMode) {
+        selectionMode = mode
+        prefs.edit().putString(KEY_MODE, mode.name).apply()
+    }
+    fun updateExportFormat(f: ExportFormat) { exportFormat = f; prefs.edit().putString(KEY_FORMAT, f.name).apply() }
+    fun updateExportBitrate(v: Int) { exportBitrate = v; prefs.edit().putInt(KEY_BITRATE, v).apply() }
+    fun updateExportSampleRate(v: Int) { exportSampleRate = v; prefs.edit().putInt(KEY_RATE, v).apply() }
+    fun updateExportChannels(v: Int) { exportChannels = v; prefs.edit().putInt(KEY_CHANNELS, v).apply() }
+    fun updateAskBeforeSaving(v: Boolean) { askBeforeSaving = v; prefs.edit().putBoolean(KEY_ASK, v).apply() }
+    fun updateDefaultFolder(uri: String) {
+        defaultFolderUri = uri
+        prefs.edit().putString(KEY_FOLDER, uri).apply()
+        message = "Default folder set."
+    }
+    fun updateErrorLogEnabled(v: Boolean) {
+        errorLogEnabled = v
+        ErrorLog.enabled = v
+        prefs.edit().putBoolean(KEY_ERROR_LOG, v).apply()
+    }
+    fun copyErrorLog() {
+        val text = ErrorLog.read()
+        if (text.isBlank()) { message = "The error log is empty."; return }
+        val cm = getApplication<Application>().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText("APK Error Log", text))
+        message = "Error log copied to the clipboard."
+    }
+    fun clearErrorLog() {
+        ErrorLog.clear()
+        message = "Error log cleared."
+    }
+
+    // ---------------- list / import / close ----------------
+
+    fun canImportMore(): Boolean = audios.size < MAX_AUDIOS
+
+    fun selectAudio(index: Int) {
+        stopAllPlayback()
+        selectedIndex = index
+        positionMs = 0L
+        pendingEffect = null
+        refreshHistory()
+    }
+
+    fun closeAudio(index: Int) {
+        val item = audios.getOrNull(index) ?: return
+        stopAllPlayback()
+        audios = audios.toMutableList().also { it.removeAt(index) }
+        histories.remove(item.id)
+        val sel = selectedIndex
+        selectedIndex = when {
+            sel == null -> null
+            sel == index -> null
+            sel > index -> sel - 1
+            else -> sel
+        }
+        pendingEffect = null
+        positionMs = 0L
+        refreshHistory()
+        message = "Audio closed."
+    }
+
+    fun importAudios(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        if (isBusy) { message = "Please wait..."; return }
+        val free = MAX_AUDIOS - audios.size
+        if (free <= 0) { message = "You can import a maximum of $MAX_AUDIOS audios."; return }
+        val fresh = uris.distinct().filter { u -> audios.none { it.uri == u } }
+        if (fresh.isEmpty()) { message = "This audio is already imported."; return }
+        val toAdd = fresh.take(free)
+        val skipped = fresh.size - toAdd.size
+
+        isBusy = true
+        busyText = "Importing audio..."
+        importProgress = 0f
+        viewModelScope.launch {
+            val ctx = getApplication<Application>()
+            val added = mutableListOf<AudioItem>()
+            val failed = mutableListOf<String>()
+            for ((i, u) in toAdd.withIndex()) {
+                val name = withContext(Dispatchers.IO) { AudioUtils.queryName(ctx, u) }
+                importLabel = "(${i + 1}/${toAdd.size}) $name"
+                importProgress = i.toFloat() / toAdd.size
+                try {
+                    val pcm = withContext(Dispatchers.IO) {
+                        AudioDecoder.decode(ctx, u) { p -> importProgress = (i + p) / toAdd.size }
+                    }
+                    added += AudioItem(nextId++, u, name, pcm, 0L, pcm.durationMs)
+                } catch (t: Throwable) {
+                    ErrorLog.log("Import audio ($name)", t)
+                    failed += name
+                }
+            }
+            importProgress = -1f
+            audios = audios + added
+            val parts = mutableListOf<String>()
+            if (skipped > 0) parts += "The limit is $MAX_AUDIOS, so $skipped audio(s) were not imported."
+            if (failed.isNotEmpty()) parts += "Could not read: ${failed.joinToString()}"
+            message = if (parts.isEmpty()) null else parts.joinToString("\n")
+            isBusy = false
+        }
+    }
+
+    // ---------------- main playback ----------------
+
+    fun updatePlayMode(m: PlayMode) { playMode = m }
+
+    fun togglePlay() {
+        val a = selectedAudio ?: return
+        if (isPlaying) {
+            val p = min(player.stop(), a.durationMs)
+            isPlaying = false
+            positionMs = p
+            pausedMs = p
+            return
+        }
+        when (playMode) {
+            PlayMode.CONTINUE -> {
+                var from = positionMs
+                if (from >= a.durationMs - 50) from = 0L
+                positionMs = from
+                startPlay(a, from)
+            }
+            PlayMode.SELECTION -> {
+                if (a.endMs <= a.startMs) { message = "Set the start and end markers first."; return }
+                val from = if (positionMs > a.startMs && positionMs < a.endMs - 50) positionMs else a.startMs
+                positionMs = from
+                startPlay(a, from, a.endMs)
+            }
+            PlayMode.RESUME -> {
+                val from = pausedMs ?: 0L
+                pausedMs = null
+                positionMs = from
+                startPlay(a, from)
+            }
+        }
+    }
+
+    private fun startPlay(a: AudioItem, from: Long, to: Long? = null) {
+        stopPreview()
+        isPlaying = true
+        player.play(
+            a.pcm, from, to,
+            onPosition = { positionMs = it },
+            onFinished = { isPlaying = false; positionMs = to ?: a.durationMs }
+        )
+    }
+
+    fun stopPlayback() {
+        val p = player.stop()
+        if (isPlaying) {
+            positionMs = min(p, selectedAudio?.durationMs ?: p)
+            isPlaying = false
+        }
+    }
+
+    /** Stops everything (main playback + previews). The position is kept so Play 3 can continue. */
+    fun stopAllPlayback() {
+        stopPlayback()
+        stopPreview()
+        pausedMs = null
+    }
+
+    fun seekTo(ms: Long) {
+        val a = selectedAudio ?: return
+        positionMs = ms.coerceIn(0L, a.durationMs)
+        if (pausedMs != null) pausedMs = positionMs
+        if (isPlaying) startPlay(a, positionMs)
+    }
+
+    fun rewind() = seekTo(positionMs - SKIP_MS)
+    fun fastForward() = seekTo(positionMs + SKIP_MS)
+
+    private fun movePlayhead(ms: Long) {
+        stopAllPlayback()
+        positionMs = ms
+        pausedMs = ms
+    }
+
+    /** Play 1: whole audio. */
+    fun play1() {
+        val a = selectedAudio ?: run { message = "Select an audio from the list first."; return }
+        stopAllPlayback()
+        positionMs = 0L
+        startPlay(a, 0L)
+    }
+
+    /** Play 2: only the selected part. */
+    fun play2() {
+        val a = requireSelection() ?: return
+        stopAllPlayback()
+        positionMs = a.startMs
+        startPlay(a, a.startMs, a.endMs)
+    }
+
+    /** Play 3: continue from where the selection ended / playback stopped. */
+    fun play3() {
+        val a = selectedAudio ?: run { message = "Select an audio from the list first."; return }
+        stopAllPlayback()
+        val from = if (positionMs > 0L) positionMs else a.endMs
+        if (from >= a.durationMs - 50) {
+            message = "The audio is already at its end. Use Play 1 or Play 2."
+            return
+        }
+        positionMs = from
+        startPlay(a, from)
+    }
+
+    override fun onCleared() {
+        player.stop()
+        previewPlayer.stop()
+    }
+
+    // ---------------- preview player ----------------
+
+    private fun playPreview(pcm: PcmAudio, from: Long, music: Boolean, onPos: (Long) -> Unit = {}, onDone: () -> Unit = {}) {
+        stopPlayback()
+        isPreviewPlaying = true
+        isMusicPlaying = music
+        previewPlayer.play(pcm, from, null, onPos) {
+            isPreviewPlaying = false
+            isMusicPlaying = false
+            onDone()
+        }
+    }
+
+    fun stopPreview(): Long {
+        val p = previewPlayer.stop()
+        isPreviewPlaying = false
+        isMusicPlaying = false
+        return p
+    }
+
+    // ---------------- markers ----------------
+
+    private fun updateSelected(transform: (AudioItem) -> AudioItem) {
+        val i = selectedIndex ?: return
+        audios = audios.toMutableList().also { it[i] = transform(it[i]) }
+    }
+
+    fun setStartMarker(ms: Long, movePlayhead: Boolean = false) {
+        val a = selectedAudio ?: return
+        val v = ms.coerceIn(0L, a.durationMs)
+        updateSelected { it.copy(startMs = v, endMs = max(it.endMs, v)) }
+        if (movePlayhead) movePlayhead(v)
+    }
+
+    fun setEndMarker(ms: Long, movePlayhead: Boolean = false) {
+        val a = selectedAudio ?: return
+        val v = ms.coerceIn(0L, a.durationMs)
+        updateSelected { it.copy(endMs = v, startMs = min(it.startMs, v)) }
+        if (movePlayhead) movePlayhead(v)
+    }
+
+    fun setStartFromPlayhead() = setStartMarker(positionMs)
+    fun setEndFromPlayhead() = setEndMarker(positionMs)
+
+    fun nudgeStart(delta: Long): Boolean {
+        val a = selectedAudio ?: return false
+        val target = a.startMs + delta
+        val v = target.coerceIn(0L, a.endMs)
+        if (v != a.startMs) { updateSelected { it.copy(startMs = v) }; movePlayhead(v) }
+        return v == target
+    }
+
+    fun nudgeEnd(delta: Long): Boolean {
+        val a = selectedAudio ?: return false
+        val target = a.endMs + delta
+        val v = target.coerceIn(a.startMs, a.durationMs)
+        if (v != a.endMs) { updateSelected { it.copy(endMs = v) }; movePlayhead(v) }
+        return v == target
+    }
+
+    fun moveStartToBeginning() = setStartMarker(0L, true)
+    fun moveFinishToEnd() {
+        val a = selectedAudio ?: return
+        setEndMarker(a.durationMs, true)
+    }
+
+    // ---------------- undo / redo ----------------
+
+    private fun refreshHistory() {
+        val h = selectedAudio?.id?.let { histories[it] }
+        undoCount = h?.undo?.size ?: 0
+        redoCount = h?.redo?.size ?: 0
+    }
+
+    private fun pushUndo(a: AudioItem) {
+        val h = histories.getOrPut(a.id) { History() }
+        h.redo.clear()
+        h.undo.addLast(Snap(a.pcm, a.startMs, a.endMs, a.edited))
+        while (h.undo.size > MAX_UNDO) h.undo.removeFirst()
+        var bytes = h.undo.sumOf { it.pcm.samples.size.toLong() * 2 }
+        while (bytes > MAX_UNDO_BYTES && h.undo.size > 1) {
+            bytes -= h.undo.removeFirst().pcm.samples.size.toLong() * 2
+        }
+    }
+
+    private fun restore(s: Snap) {
+        updateSelected { it.copy(pcm = s.pcm, startMs = s.startMs, endMs = s.endMs, edited = s.edited) }
+        positionMs = min(s.startMs, s.pcm.durationMs)
+    }
+
+    fun undo() {
+        if (isBusy) return
+        val a = selectedAudio ?: run { message = "Select an audio from the list first."; return }
+        val h = histories[a.id]
+        val s = h?.undo?.removeLastOrNull()
+        if (h == null || s == null) { message = "Nothing to undo."; return }
+        stopAllPlayback()
+        h.redo.addLast(Snap(a.pcm, a.startMs, a.endMs, a.edited))
+        restore(s)
+        refreshHistory()
+        message = "Undo done."
+    }
+
+    fun redo() {
+        if (isBusy) return
+        val a = selectedAudio ?: run { message = "Select an audio from the list first."; return }
+        val h = histories[a.id]
+        val s = h?.redo?.removeLastOrNull()
+        if (h == null || s == null) { message = "Nothing to redo."; return }
+        stopAllPlayback()
+        h.undo.addLast(Snap(a.pcm, a.startMs, a.endMs, a.edited))
+        restore(s)
+        refreshHistory()
+        message = "Redo done."
+    }
+
+    // ---------------- edit operations ----------------
+
+    private fun requireSelection(needRange: Boolean = true): AudioItem? {
+        val a = selectedAudio
+        if (a == null) { message = "Select an audio from the list first."; return null }
+        if (needRange && a.endMs <= a.startMs) {
+            message = "Set the start and end markers in Selection first."
+            return null
+        }
+        return a
+    }
+
+    private fun runEdit(feature: String, okMessage: String, needRange: Boolean = true, work: (AudioItem) -> EditResult) {
+        if (isBusy) return
+        val a = requireSelection(needRange) ?: return
+        stopAllPlayback()
+        isBusy = true
+        busyText = "Processing..."
+        viewModelScope.launch {
+            try {
+                val res = withContext(Dispatchers.Default) { work(a) }
+                val idx = audios.indexOfFirst { it.id == a.id }
+                if (idx >= 0) {
+                    pushUndo(a)
+                    audios = audios.toMutableList().also {
+                        it[idx] = it[idx].copy(pcm = res.pcm, startMs = res.startMs, endMs = res.endMs, edited = true)
+                    }
+                }
+                if (res.clip != null) clipboard = res.clip
+                positionMs = min(res.startMs, res.pcm.durationMs)
+                refreshHistory()
+                message = okMessage
+            } catch (t: Throwable) {
+                fail(feature, t)
+            }
+            isBusy = false
+        }
+    }
+
+    fun trim() = runEdit("Trim", "Trim done.") { a ->
+        val p = a.pcm.slice(a.startMs, a.endMs)
+        if (p.frames == 0) throw IllegalStateException("The selection is too short.")
+        EditResult(p, 0L, p.durationMs)
+    }
+
+    fun deleteSelection() = runEdit("Delete", "Selected part deleted.") { a ->
+        val p = a.pcm.delete(a.startMs, a.endMs)
+        if (p.frames == 0) throw IllegalStateException("The whole audio cannot be deleted.")
+        EditResult(p, 0L, p.durationMs)
+    }
+
+    fun copySelection() {
+        val a = requireSelection() ?: return
+        val clip = a.pcm.slice(a.startMs, a.endMs)
+        clipboard = clip
+        message = "Copied (${formatDuration(clip.durationMs)})."
+    }
+
+    fun cutSelection() = runEdit("Cut", "Cut done.") { a ->
+        val clip = a.pcm.slice(a.startMs, a.endMs)
+        val p = a.pcm.delete(a.startMs, a.endMs)
+        if (p.frames == 0) throw IllegalStateException("The whole audio cannot be cut.")
+        EditResult(p, 0L, p.durationMs, clip)
+    }
+
+    fun paste() {
+        val clip = clipboard
+        if (clip == null) { message = "The clipboard is empty. Copy or cut first."; return }
+        runEdit("Paste", "Pasted.", needRange = false) { a ->
+            val c = clip.convertTo(a.pcm.sampleRate, a.pcm.channels)
+            val p = a.pcm.insert(c, a.startMs)
+            EditResult(p, a.startMs, min(p.durationMs, a.startMs + c.durationMs))
+        }
+    }
+
+    // ---------------- effects (echo / reverb) ----------------
+
+    fun selectEffect(e: PendingEffect?) { pendingEffect = e }
+
+    /** Fast preview: only the first 10 seconds of the selected part are rendered. */
+    fun previewEffect() {
+        if (isBusy) return
+        if (isPreviewPlaying) { stopPreview(); return }
+        val eff = pendingEffect ?: run { message = "Choose an effect first."; return }
+        val a = requireSelection() ?: return
+        stopAllPlayback()
+        isBusy = true
+        busyText = "Preparing preview..."
+        viewModelScope.launch {
+            try {
+                val end = min(a.endMs, a.startMs + PREVIEW_MS)
+                val pcm = withContext(Dispatchers.Default) {
+                    eff.transform(a.pcm.slice(a.startMs, end).toStereo())
+                }
+                playPreview(pcm, 0L, false)
+            } catch (t: Throwable) {
+                fail("Preview (${eff.name})", t)
+            }
+            isBusy = false
+        }
+    }
+
+    /** Applies the effect to the selected part only. */
+    fun applyPendingEffect() {
+        val eff = pendingEffect ?: run { message = "Choose an effect first."; return }
+        requireSelection() ?: return
+        pendingEffect = null
+        runEdit(eff.name, "${eff.name} applied to the selected part (stereo).") { a ->
+            val base = a.pcm.toStereo()
+            val p = base.applyRegion(a.startMs, a.endMs, eff.transform)
+            EditResult(p, a.startMs, min(a.endMs, p.durationMs))
+        }
+    }
+
+    // ---------------- mix / audio ducking ----------------
+
+    fun mixSourceOptions(): List<Pair<Long, String>> {
+        val sel = selectedAudio?.id
+        return audios.filter { it.id != sel }.map { it.id to it.name }
+    }
+
+    fun mixMusicAudio(): PcmAudio? =
+        if (mixSourceId == MIX_NONE) null else audios.firstOrNull { it.id == mixSourceId }?.pcm
+
+    fun openMix(): Boolean {
+        if (selectedAudio == null) { message = "Select an audio from the list first."; return false }
+        val options = mixSourceOptions()
+        if (options.isEmpty()) { message = "Import another audio to use as music first."; return false }
+        stopAllPlayback()
+        if (options.none { it.first == mixSourceId }) mixSourceId = options.first().first
+        mixMusicStartMs = 0L
+        musicPositionMs = 0L
+        mixMusicVol = 0
+        mixAudioVol = 0
+        liveMusicGain = 1f
+        liveAudioGain = 1f
+        mixLoop = false
+        return true
+    }
+
+    fun setMixSource(id: Long) {
+        stopPreview()
+        mixSourceId = id
+        mixMusicStartMs = 0L
+        musicPositionMs = 0L
+    }
+
+    fun updateMixLoop(v: Boolean) { mixLoop = v }
+    fun updateDuckPreset(i: Int) { duckPresetIndex = i }
+    fun updateDuckAmount(v: Int) { duckAmount = v.coerceIn(10, 90) }
+
+    private fun gain(percent: Int) = 1f + percent / 100f
+
+    /** Volume changes are heard immediately while a mix preview is playing. */
+    fun updateMusicVol(v: Int) {
+        mixMusicVol = v.coerceIn(VOL_MIN, VOL_MAX)
+        liveMusicGain = gain(mixMusicVol)
+    }
+
+    fun updateAudioVol(v: Int) {
+        mixAudioVol = v.coerceIn(VOL_MIN, VOL_MAX)
+        liveAudioGain = gain(mixAudioVol)
+    }
+
+    fun toggleMusicPreview() {
+        val m = mixMusicAudio() ?: run { message = "Select a music audio first."; return }
+        if (isMusicPlaying) {
+            musicPositionMs = min(stopPreview(), m.durationMs)
+            return
+        }
+        var from = musicPositionMs
+        if (from >= m.durationMs - 50) from = 0L
+        musicPositionMs = from
+        startMusic(m, from)
+    }
+
+    private fun startMusic(m: PcmAudio, from: Long) {
+        playPreview(m, from, true, { musicPositionMs = it }) { musicPositionMs = m.durationMs }
+    }
+
+    fun seekMusic(ms: Long) {
+        val m = mixMusicAudio() ?: return
+        musicPositionMs = ms.coerceIn(0L, m.durationMs)
+        if (isMusicPlaying) startMusic(m, musicPositionMs)
+    }
+
+    fun musicRewind() = seekMusic(musicPositionMs - SKIP_MS)
+    fun musicForward() = seekMusic(musicPositionMs + SKIP_MS)
+
+    /** Start marker = the point on the MUSIC where the main audio starts playing over it. */
+    fun setMusicStart(ms: Long, movePlayhead: Boolean = false) {
+        val m = mixMusicAudio() ?: return
+        val v = ms.coerceIn(0L, m.durationMs)
+        mixMusicStartMs = v
+        if (movePlayhead) {
+            stopPreview()
+            musicPositionMs = v
+        }
+    }
+
+    fun setMusicStartFromPlayhead() = setMusicStart(musicPositionMs)
+
+    private fun convertedMusic(music: PcmAudio, rate: Int, ch: Int): PcmAudio {
+        val cached = musicCache
+        if (cached != null && musicCacheSrc === music && musicCacheRate == rate && musicCacheCh == ch) return cached
+        val c = music.convertTo(rate, ch)
+        musicCacheSrc = music; musicCacheRate = rate; musicCacheCh = ch; musicCache = c
+        return c
+    }
+
+    private fun duckParams(): DuckParams {
+        val p = DuckPresets.ALL[duckPresetIndex.coerceIn(0, DuckPresets.ALL.size - 1)]
+        return DuckParams(1f - duckAmount / 100f, p.attackMs, p.releaseMs)
+    }
+
+    private fun buildMix(a: AudioItem, music: PcmAudio, startMs: Long, loop: Boolean, duck: DuckParams?): MixSource {
+        val ch = max(a.pcm.channels, music.channels)
+        val sr = a.pcm.sampleRate
+        val main = a.pcm.convertTo(sr, ch)
+        val mus = convertedMusic(music, sr, ch)
+        return MixSource(main, mus, mus.msToFrame(startMs), loop, duck)
+    }
+
+    /** Live preview: music from the beginning, main audio enters at the marker. Volumes are live. */
+    fun previewMix(ducking: Boolean) {
+        if (isBusy) return
+        if (isPreviewPlaying && !isMusicPlaying) { stopPreview(); return }
+        val a = selectedAudio ?: run { message = "Select an audio from the list first."; return }
+        val music = mixMusicAudio() ?: run { message = "Select a music audio first."; return }
+        val startMs = mixMusicStartMs
+        val loop = mixLoop
+        val duck = if (ducking) duckParams() else null
+        stopAllPlayback()
+        isBusy = true
+        busyText = "Preparing preview..."
+        viewModelScope.launch {
+            try {
+                val src = withContext(Dispatchers.Default) { buildMix(a, music, startMs, loop, duck) }
+                val sr = src.sampleRate
+                val from = max(0, src.markerFrame - 3 * sr - src.attackFrames)
+                val to = min(src.totalFrames, src.markerFrame + src.main.frames + 3 * sr)
+                stopPlayback()
+                isPreviewPlaying = true
+                isMusicPlaying = false
+                previewPlayer.playLive(
+                    sr, src.channels, from, to, 2048,
+                    fill = { s, n, dst -> src.fill(s, n, dst, liveMusicGain, liveAudioGain) },
+                    onPosition = {},
+                    onFinished = { isPreviewPlaying = false }
+                )
+            } catch (t: Throwable) {
+                fail(if (ducking) "Audio Ducking preview" else "Mix preview", t)
+            }
+            isBusy = false
+        }
+    }
+
+    fun applyMix(ducking: Boolean) {
+        if (isBusy) return
+        val a = selectedAudio ?: run { message = "Select an audio from the list first."; return }
+        val music = mixMusicAudio() ?: run { message = "Select a music audio first."; return }
+        val startMs = mixMusicStartMs
+        val loop = mixLoop
+        val duck = if (ducking) duckParams() else null
+        val mg = gain(mixMusicVol)
+        val ag = gain(mixAudioVol)
+        val name = if (ducking) "Audio Ducking" else "Mix"
+        runEdit(name, "$name applied.", needRange = false) { item ->
+            val out = buildMix(item, music, startMs, loop, duck).render(mg, ag)
+            EditResult(out, 0L, out.durationMs)
+        }
+    }
+
+    // ---------------- save / export ----------------
+
+    fun confirmSelection() {
+        stopAllPlayback()
+        message = "Selection saved."
+    }
+
+    fun canSave(): Boolean {
+        if (isBusy) { message = "Editing is still in progress. Please wait."; return false }
+        val a = selectedAudio
+        if (a == null) { message = "Select an audio from the list first."; return false }
+        if (!a.edited) { message = "This audio has no completed edits to save."; return false }
+        return true
+    }
+
+    fun suggestedSaveName(): String {
+        val n = selectedAudio?.name ?: "audio"
+        return n.substringBeforeLast('.', n) + "_edited." + exportFormat.ext
+    }
+
+    private fun currentExportSettings() =
+        ExportSettings(exportFormat, exportBitrate, exportSampleRate, exportChannels)
+
+    /** Ask-before-saving is on: the system file picker already created the file. */
+    fun saveTo(uri: Uri) = runExport { uri }
+
+    /** Ask-before-saving is off: the file is created in the default folder. */
+    fun saveToDefaultFolder() {
+        val tree = defaultFolderUri
+        if (tree == null) {
+            message = "Choose a default folder in Settings, or turn on Ask before saving."
+            return
+        }
+        val name = suggestedSaveName()
+        val mime = exportFormat.mime
+        runExport { ctx ->
+            val treeUri = Uri.parse(tree)
+            val parent = DocumentsContract.buildDocumentUriUsingTree(treeUri, DocumentsContract.getTreeDocumentId(treeUri))
+            DocumentsContract.createDocument(ctx.contentResolver, parent, mime, name)
+                ?: throw IOException("Could not create the file in the default folder")
+        }
+    }
+
+    private fun runExport(provider: (Context) -> Uri) {
+        val a = selectedAudio ?: return
+        if (isBusy) return
+        stopAllPlayback()
+        isBusy = true
+        busyText = "Saving..."
+        exportProgress = 0f
+        val settings = currentExportSettings()
+        viewModelScope.launch {
+            val ctx = getApplication<Application>()
+            try {
+                withContext(Dispatchers.IO) {
+                    val uri = provider(ctx)
+                    AudioExporter.export(ctx, a.pcm, uri, settings) { p -> exportProgress = p }
+                }
+                audios = audios.map { if (it.id == a.id && it.pcm === a.pcm) it.copy(edited = false) else it }
+                message = "Whole audio saved as ${settings.format.label}."
+            } catch (t: Throwable) {
+                fail("Save (${settings.format.label})", t, if (t is IllegalStateException) t.message else null)
+            }
+            exportProgress = -1f
+            isBusy = false
+        }
+    }
+}
