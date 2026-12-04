@@ -13,3 +13,6 @@ Step 5 (v0.5): focused windows + back stack, fast preview, save progress %, Jies
         English messages, Mix (music = bed, audio over it at Start Marker), live volume sliders, Audio Ducking,
         Play Mode combo, Undo/Redo, close audio (long press), export settings (WAV, FLAC, M4A, AAC, OGG/Opus),
         ask-before-saving + default folder, APK error log. minSdk 26.
+Step 6 (v0.6): real MP3 export (own encoder, MPEG-1/2/2.5), Selection All button, Copy/Paste popups,
+        music on the selected part, volume curve -50..100 (-50 = mute), voice-activity Audio Ducking + more presets,
+        focused Echo/Reverb controls with Preview and Save, Save dialog with progress and Cancel.

@@ -43,11 +43,6 @@ object AudioExporter {
             ExportFormat.OPUS, ExportFormat.OGG -> opusRate(s.sampleRate)
             else -> s.sampleRate
         }
-        if (s.format == ExportFormat.MP3) {
-            throw IllegalStateException(
-                "MP3 export is not available in this version. Choose M4A, AAC, FLAC, OGG, Opus or WAV."
-            )
-        }
         if ((s.format == ExportFormat.OPUS || s.format == ExportFormat.OGG) && Build.VERSION.SDK_INT < 29) {
             throw IllegalStateException("OGG and Opus export need Android 10 or newer.")
         }
@@ -68,7 +63,11 @@ object AudioExporter {
                 MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4, true, onProgress)
             ExportFormat.OGG, ExportFormat.OPUS -> muxerEncode(ctx, uri, data, "audio/opus", s.bitrateKbps,
                 MediaMuxer.OutputFormat.MUXER_OUTPUT_OGG, false, onProgress)
-            ExportFormat.MP3 -> {}
+            ExportFormat.MP3 -> openOut(ctx, uri) { os ->
+                val bos = BufferedOutputStream(os, 1 shl 16)
+                Mp3Encoder(data.sampleRate, data.channels, s.bitrateKbps).encode(data, bos, onProgress)
+                bos.flush()
+            }
         }
     }
 

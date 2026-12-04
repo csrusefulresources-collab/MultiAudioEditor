@@ -53,6 +53,7 @@ fun SelectionScreen(vm: MainViewModel, onBack: () -> Unit) {
             else TypingSection(vm, audio)
 
             HorizontalDivider()
+            AllButton(vm)
             JumpButtons(vm)
             MediaControls(vm)
 
@@ -212,4 +213,15 @@ private fun TypingRow(title: String, valueMs: Long, buttonLabel: String, onOpen:
             Button(onClick = onOpen, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(buttonLabel) }
         }
     }
+}
+
+/** One tap selects the whole audio: Start Marker at the very beginning, End Marker at the very end. */
+@Composable
+internal fun AllButton(vm: MainViewModel) {
+    OutlinedButton(
+        onClick = { vm.selectAll() },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics {
+            contentDescription = "All. Select the whole audio."
+        }
+    ) { Text("All") }
 }

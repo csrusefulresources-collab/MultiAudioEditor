@@ -1,9 +1,12 @@
 package com.multiaudio.editor.ui
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.multiaudio.editor.MainViewModel
@@ -12,42 +15,69 @@ import com.multiaudio.editor.audio.ReverbEffect
 import com.multiaudio.editor.audio.ReverbParams
 import com.multiaudio.editor.audio.ReverbPresets
 
-/** All reverb presets are rendered in stereo. Each preset with sizes has its own combo box. */
+/** All reverb presets are rendered in stereo. Only the chosen preset's combo box and volume are shown. */
 @Composable
 fun ReverbScreen(vm: MainViewModel, onBack: () -> Unit) {
+    var choice by remember { mutableStateOf<String?>(null) }
     var roomIdx by remember { mutableIntStateOf(1) }
     var hallIdx by remember { mutableIntStateOf(1) }
     var mountIdx by remember { mutableIntStateOf(0) }
     var caveIdx by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { vm.selectEffect(null) }
-    val pending = vm.pendingEffect?.name
+    var volume by remember { mutableFloatStateOf(0.3f) }
 
-    fun pick(name: String, p: ReverbParams) = vm.selectEffect(PendingEffect(name) { ReverbEffect.process(it, p) })
-    fun pickRoom(i: Int) {
-        val m = ReverbPresets.ROOM_SIZES[i]
-        pick("Room Reverb $m m", ReverbPresets.room(m))
+    LaunchedEffect(Unit) { vm.selectEffect(null) }
+
+    fun base(c: String?): Pair<String, ReverbParams>? = when (c) {
+        "short" -> "Short Stereo Reverb" to ReverbPresets.SHORT_STEREO
+        "stereo" -> "Stereo Reverb" to ReverbPresets.STEREO
+        "room" -> {
+            val m = ReverbPresets.ROOM_SIZES[roomIdx]
+            "Room Reverb $m m" to ReverbPresets.room(m)
+        }
+        "hall" -> "Concert Hall - ${ReverbPresets.HALLS[hallIdx]}" to ReverbPresets.hall(hallIdx)
+        "mountain" -> "Mountain - ${ReverbPresets.MOUNTAINS[mountIdx]}" to ReverbPresets.mountain(mountIdx)
+        "cave" -> "Cave - ${ReverbPresets.CAVES[caveIdx]}" to ReverbPresets.cave(caveIdx)
+        else -> null
     }
-    fun pickHall(i: Int) = pick("Concert Hall - ${ReverbPresets.HALLS[i]}", ReverbPresets.hall(i))
-    fun pickMountain(i: Int) = pick("Mountain - ${ReverbPresets.MOUNTAINS[i]}", ReverbPresets.mountain(i))
-    fun pickCave(i: Int) = pick("Cave - ${ReverbPresets.CAVES[i]}", ReverbPresets.cave(i))
+
+    fun choose(c: String) {
+        choice = c
+        volume = base(c)?.second?.mix ?: 0.3f
+    }
+
+    LaunchedEffect(choice, roomIdx, hallIdx, mountIdx, caveIdx, volume) {
+        val b = base(choice)
+        if (b != null) {
+            val p = b.second.copy(mix = volume)
+            vm.selectEffect(PendingEffect(b.first) { ReverbEffect.process(it, p) })
+        }
+    }
 
     ScreenScaffold("Reverb", vm, onBack) {
         EffectInfo(vm)
-        OptBtn("Short Stereo Reverb", pending == "Short Stereo Reverb") { pick("Short Stereo Reverb", ReverbPresets.SHORT_STEREO) }
-        OptBtn("Stereo Reverb", pending == "Stereo Reverb") { pick("Stereo Reverb", ReverbPresets.STEREO) }
+        ChoiceButton("Short Stereo Reverb", choice == "short") { choose("short") }
+        ChoiceButton("Stereo Reverb", choice == "stereo") { choose("stereo") }
+        ChoiceButton("Room Reverb", choice == "room") { choose("room") }
+        ChoiceButton("Concert Hall", choice == "hall") { choose("hall") }
+        ChoiceButton("Mountain", choice == "mountain") { choose("mountain") }
+        ChoiceButton("Cave", choice == "cave") { choose("cave") }
 
-        OptBtn("Room Reverb", pending?.startsWith("Room Reverb") == true) { pickRoom(roomIdx) }
-        SimpleCombo("Room size (meters)", ReverbPresets.ROOM_SIZES.map { "$it meter" }, roomIdx, { roomIdx = it; pickRoom(it) })
-
-        OptBtn("Concert Hall", pending?.startsWith("Concert Hall") == true) { pickHall(hallIdx) }
-        SimpleCombo("Hall size", ReverbPresets.HALLS, hallIdx, { hallIdx = it; pickHall(it) })
-
-        OptBtn("Mountain", pending?.startsWith("Mountain") == true) { pickMountain(mountIdx) }
-        SimpleCombo("Height and position", ReverbPresets.MOUNTAINS, mountIdx, { mountIdx = it; pickMountain(it) })
-
-        OptBtn("Cave", pending?.startsWith("Cave") == true) { pickCave(caveIdx) }
-        SimpleCombo("Cave type", ReverbPresets.CAVES, caveIdx, { caveIdx = it; pickCave(it) })
-
-        EffectActions(vm)
+        val c = choice
+        if (c == null) {
+            Text("Choose a reverb preset.")
+        } else {
+            SectionTitle("${base(c)?.first ?: ""} settings")
+            when (c) {
+                "room" -> SimpleCombo(
+                    "Room size (meters)", ReverbPresets.ROOM_SIZES.map { "$it meter" },
+                    roomIdx, { roomIdx = it }
+                )
+                "hall" -> SimpleCombo("Hall size", ReverbPresets.HALLS, hallIdx, { hallIdx = it })
+                "mountain" -> SimpleCombo("Height and position", ReverbPresets.MOUNTAINS, mountIdx, { mountIdx = it })
+                "cave" -> SimpleCombo("Cave type", ReverbPresets.CAVES, caveIdx, { caveIdx = it })
+            }
+            LabeledSlider("Reverb volume", "${(volume * 100).toInt()}%", volume, 0f..1f) { volume = it }
+            EffectActions(vm)
+        }
     }
 }

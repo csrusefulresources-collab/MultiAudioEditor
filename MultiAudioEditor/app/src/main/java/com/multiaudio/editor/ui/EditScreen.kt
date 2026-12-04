@@ -8,13 +8,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.multiaudio.editor.CopySource
 import com.multiaudio.editor.MainViewModel
+import com.multiaudio.editor.PasteTarget
 import com.multiaudio.editor.formatDuration
 
 @Composable
 fun EditScreen(vm: MainViewModel, onBack: () -> Unit) {
+    var showCopy by remember { mutableStateOf(false) }
+    var showPaste by remember { mutableStateOf(false) }
+
     ScreenScaffold("Edit", vm, onBack) {
         val a = vm.selectedAudio
         val enabled = !vm.isBusy
@@ -29,11 +38,30 @@ fun EditScreen(vm: MainViewModel, onBack: () -> Unit) {
                 EditBtn("Delete", enabled) { vm.deleteSelection() }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                EditBtn("Copy", enabled) { vm.copySelection() }
+                EditBtn("Copy", enabled) { showCopy = true }
                 EditBtn("Cut", enabled) { vm.cutSelection() }
-                EditBtn("Paste", enabled && vm.clipboard != null) { vm.paste() }
+                EditBtn("Paste", enabled && vm.clipboard != null) { showPaste = true }
             }
         }
+    }
+
+    if (showCopy) {
+        val opts = CopySource.values()
+        ChoiceDialog(
+            title = "Copy",
+            options = opts.map { it.label },
+            onPick = { showCopy = false; vm.copyAudio(opts[it]) },
+            onDismiss = { showCopy = false }
+        )
+    }
+    if (showPaste) {
+        val opts = PasteTarget.values()
+        ChoiceDialog(
+            title = "Paste",
+            options = opts.map { it.label },
+            onPick = { showPaste = false; vm.paste(opts[it]) },
+            onDismiss = { showPaste = false }
+        )
     }
 }
 

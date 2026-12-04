@@ -51,10 +51,10 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
             "Format", formats.map { it.label }, vm.exportFormat.ordinal,
             { vm.updateExportFormat(formats[it]) }, Modifier.fillMaxWidth()
         )
-        if (vm.exportFormat == ExportFormat.MP3) {
+        if (vm.exportFormat == ExportFormat.MP3 && vm.exportSampleRate <= 24000) {
             Text(
-                "MP3 export is not available in this version. Choose another format.",
-                color = MaterialTheme.colorScheme.error
+                "At 24000 Hz and below, MP3 supports a maximum of 160 kbps, so higher bitrates are lowered to 160.",
+                style = MaterialTheme.typography.bodySmall
             )
         }
         if (vm.exportFormat == ExportFormat.OGG || vm.exportFormat == ExportFormat.OPUS) {

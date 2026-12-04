@@ -42,10 +42,10 @@ internal fun EffectActions(vm: MainViewModel) {
             onClick = { vm.applyPendingEffect() },
             enabled = !vm.isBusy && pending != null,
             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-        ) { Text("Apply") }
+        ) { Text("Save") }
     }
     Text(
-        "Preview plays the first 10 seconds of the selected part. The effect is applied only to the selected part.",
+        "Preview plays the first 10 seconds of the selected part. Save applies the effect only to the selected part.",
         style = MaterialTheme.typography.bodySmall
     )
 }

@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.multiaudio.editor.MainViewModel
+import com.multiaudio.editor.MixScope
 import com.multiaudio.editor.SelectionMode
 import com.multiaudio.editor.audio.DuckPresets
 import com.multiaudio.editor.formatDuration
@@ -71,6 +72,30 @@ fun MixScreen(vm: MainViewModel, ducking: Boolean, onBack: () -> Unit) {
             )
         }
 
+        // ---- where the music is applied ----
+        SectionTitle("Apply music to")
+        MixScope.values().forEach { sc ->
+            val sel = vm.mixScope == sc
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .selectable(selected = sel, role = Role.RadioButton, onClick = { vm.updateMixScope(sc) })
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                RadioButton(selected = sel, onClick = null)
+                Text(sc.label, modifier = Modifier.padding(start = 8.dp))
+            }
+        }
+        if (vm.mixScope == MixScope.SELECTION) {
+            Text(
+                "Selected part: ${formatDuration(audio.startMs)}  to  ${formatDuration(audio.endMs)}. " +
+                    "Change it in Selection (the All button selects the whole audio).",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+
         // ---- imported audios shown directly: tap one to use it as the music ----
         SectionTitle("Select music")
         vm.mixSourceOptions().forEach { (id, name) ->
@@ -94,16 +119,29 @@ fun MixScreen(vm: MainViewModel, ducking: Boolean, onBack: () -> Unit) {
 
         HorizontalDivider()
         SectionTitle("Volume")
+        Text(
+            "-50 is mute, 0 is the balanced default, and higher values get louder.",
+            style = MaterialTheme.typography.bodySmall
+        )
         VolumeControl("Audio volume", vm.mixAudioVol) { vm.updateAudioVol(it) }
         VolumeControl("Music volume", vm.mixMusicVol) { vm.updateMusicVol(it) }
 
         HorizontalDivider()
-        SectionTitle("Where the main audio starts over the music")
-        Text(
-            "The music plays normally from its beginning. The main audio starts at the Start Marker. " +
-                "With no marker, the mix covers the whole audio.",
-            style = MaterialTheme.typography.bodySmall
-        )
+        if (vm.mixScope == MixScope.WHOLE) {
+            SectionTitle("Where the main audio starts over the music")
+            Text(
+                "The music plays normally from its beginning. The main audio starts at the Start Marker. " +
+                    "With no marker, the mix covers the whole audio.",
+                style = MaterialTheme.typography.bodySmall
+            )
+        } else {
+            SectionTitle("Where the music starts")
+            Text(
+                "The music is played inside the selected part, starting from the Start Marker. " +
+                    "With no marker, it starts from the beginning of the music.",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
         if (music != null) {
             Text("Music Duration: ${formatDuration(music.durationMs)}")
             MusicPlayhead(vm, music.durationMs)

@@ -39,7 +39,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -166,9 +168,7 @@ fun HomeScreen(vm: MainViewModel, onOpen: (Screen) -> Unit) {
             // Import / Save progress (with percentage) or generic busy bar
             if (vm.importing) {
                 item { ProgressCard("Importing ${vm.importLabel}", vm.importProgress) }
-            } else if (vm.exporting) {
-                item { ProgressCard("Saving ${vm.selectedAudio?.name ?: "audio"} as ${vm.exportFormat.label}", vm.exportProgress) }
-            } else if (vm.isBusy) {
+            } else if (vm.isBusy && !vm.exporting) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -215,6 +215,33 @@ fun HomeScreen(vm: MainViewModel, onOpen: (Screen) -> Unit) {
                 }
             }
         }
+    }
+
+    if (vm.exporting) {
+        val p = vm.exportProgress.coerceIn(0f, 1f)
+        val pct = (p * 100).toInt()
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text("Saving audio") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        vm.exportStatus,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                    LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
+                    Text(
+                        "$pct%",
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.semantics {
+                            contentDescription = "Saving progress ${pct / 10 * 10} percent"
+                            liveRegion = LiveRegionMode.Polite
+                        }
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = { vm.cancelExport() }) { Text("Cancel") } }
+        )
     }
 
     closeIndex?.let { idx ->

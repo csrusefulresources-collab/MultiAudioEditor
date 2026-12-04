@@ -14,6 +14,8 @@ import androidx.lifecycle.viewModelScope
 import com.multiaudio.editor.audio.AudioDecoder
 import com.multiaudio.editor.audio.AudioExporter
 import com.multiaudio.editor.audio.DuckParams
+import com.multiaudio.editor.audio.Ducking
+import com.multiaudio.editor.audio.VolumeCurve
 import com.multiaudio.editor.audio.DuckPresets
 import com.multiaudio.editor.audio.ExportFormat
 import com.multiaudio.editor.audio.ExportSettings
@@ -24,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.util.concurrent.CancellationException
 import kotlin.math.max
 import kotlin.math.min
 
@@ -33,7 +36,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         const val MAX_AUDIOS = 4
         const val SKIP_MS = 10_000L
         const val PREVIEW_MS = 10_000L
-        const val VOL_MIN = -40
+        const val VOL_MIN = -50
         const val VOL_MAX = 100
         const val MIX_NONE = -1L
         private const val MAX_UNDO = 10
@@ -63,8 +66,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var nextId = 1L
     private var pausedMs: Long? = null
 
-    @Volatile private var liveMusicGain = 1f
-    @Volatile private var liveAudioGain = 1f
+    @Volatile private var liveMusicGain = VolumeCurve.gain(0, VolumeCurve.MUSIC_BASE)
+    @Volatile private var liveAudioGain = VolumeCurve.gain(0, VolumeCurve.AUDIO_BASE)
+    @Volatile private var exportCancelled = false
     private var musicCacheSrc: PcmAudio? = null
     private var musicCacheRate = 0
     private var musicCacheCh = 0
@@ -102,7 +106,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var musicPositionMs by mutableStateOf(0L); private set
     var isMusicPlaying by mutableStateOf(false); private set
     var duckPresetIndex by mutableStateOf(0); private set
-    var duckAmount by mutableStateOf(70); private set
+    var duckAmount by mutableStateOf(DuckPresets.ALL[0].amount); private set
+    var mixScope by mutableStateOf(MixScope.WHOLE); private set
+    var exportStatus by mutableStateOf(""); private set
 
     // export / settings
     var exportFormat by mutableStateOf(
@@ -520,9 +526,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         EditResult(p, 0L, p.durationMs)
     }
 
-    fun copySelection() {
-        val a = requireSelection() ?: return
-        val clip = a.pcm.slice(a.startMs, a.endMs)
+    fun selectAll() {
+        val a = selectedAudio ?: run { message = "Select an audio from the list first."; return }
+        updateSelected { it.copy(startMs = 0L, endMs = it.durationMs) }
+        message = "Whole audio selected: ${formatDuration(a.durationMs)}."
+    }
+
+    fun copyAudio(source: CopySource) {
+        val a = selectedAudio ?: run { message = "Select an audio from the list first."; return }
+        val s: Long
+        val e: Long
+        when (source) {
+            CopySource.SELECTION -> { s = a.startMs; e = a.endMs }
+            CopySource.START -> { s = 0L; e = a.startMs }
+            CopySource.END -> { s = a.endMs; e = a.durationMs }
+            CopySource.FULL -> { s = 0L; e = a.durationMs }
+        }
+        if (e <= s) { message = "Nothing to copy for this option. Check the markers in Selection."; return }
+        val clip = a.pcm.slice(s, e)
         clipboard = clip
         message = "Copied (${formatDuration(clip.durationMs)})."
     }
@@ -534,13 +555,26 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         EditResult(p, 0L, p.durationMs, clip)
     }
 
-    fun paste() {
+    fun paste(target: PasteTarget) {
         val clip = clipboard
         if (clip == null) { message = "The clipboard is empty. Copy or cut first."; return }
         runEdit("Paste", "Pasted.", needRange = false) { a ->
             val c = clip.convertTo(a.pcm.sampleRate, a.pcm.channels)
-            val p = a.pcm.insert(c, a.startMs)
-            EditResult(p, a.startMs, min(p.durationMs, a.startMs + c.durationMs))
+            when (target) {
+                PasteTarget.SELECTION -> {
+                    val base = if (a.endMs > a.startMs) a.pcm.delete(a.startMs, a.endMs) else a.pcm
+                    val p = base.insert(c, a.startMs)
+                    EditResult(p, a.startMs, min(p.durationMs, a.startMs + c.durationMs))
+                }
+                PasteTarget.START -> {
+                    val p = a.pcm.insert(c, 0L)
+                    EditResult(p, 0L, min(p.durationMs, c.durationMs))
+                }
+                PasteTarget.END -> {
+                    val p = a.pcm.insert(c, a.pcm.durationMs)
+                    EditResult(p, a.pcm.durationMs, p.durationMs)
+                }
+            }
         }
     }
 
@@ -603,9 +637,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         musicPositionMs = 0L
         mixMusicVol = 0
         mixAudioVol = 0
-        liveMusicGain = 1f
-        liveAudioGain = 1f
+        liveMusicGain = VolumeCurve.gain(0, VolumeCurve.MUSIC_BASE)
+        liveAudioGain = VolumeCurve.gain(0, VolumeCurve.AUDIO_BASE)
         mixLoop = false
+        mixScope = MixScope.WHOLE
         return true
     }
 
@@ -617,20 +652,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun updateMixLoop(v: Boolean) { mixLoop = v }
-    fun updateDuckPreset(i: Int) { duckPresetIndex = i }
+    fun updateMixScope(s: MixScope) { stopPreview(); mixScope = s }
+    fun updateDuckPreset(i: Int) {
+        duckPresetIndex = i
+        duckAmount = DuckPresets.ALL[i].amount
+    }
     fun updateDuckAmount(v: Int) { duckAmount = v.coerceIn(10, 90) }
-
-    private fun gain(percent: Int) = 1f + percent / 100f
 
     /** Volume changes are heard immediately while a mix preview is playing. */
     fun updateMusicVol(v: Int) {
         mixMusicVol = v.coerceIn(VOL_MIN, VOL_MAX)
-        liveMusicGain = gain(mixMusicVol)
+        liveMusicGain = VolumeCurve.gain(mixMusicVol, VolumeCurve.MUSIC_BASE)
     }
 
     fun updateAudioVol(v: Int) {
         mixAudioVol = v.coerceIn(VOL_MIN, VOL_MAX)
-        liveAudioGain = gain(mixAudioVol)
+        liveAudioGain = VolumeCurve.gain(mixAudioVol, VolumeCurve.AUDIO_BASE)
     }
 
     fun toggleMusicPreview() {
@@ -658,7 +695,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun musicRewind() = seekMusic(musicPositionMs - SKIP_MS)
     fun musicForward() = seekMusic(musicPositionMs + SKIP_MS)
 
-    /** Start marker = the point on the MUSIC where the main audio starts playing over it. */
+    /** Start marker on the MUSIC (where the main audio starts over it, or where the music starts in a selection). */
     fun setMusicStart(ms: Long, movePlayhead: Boolean = false) {
         val m = mixMusicAudio() ?: return
         val v = ms.coerceIn(0L, m.durationMs)
@@ -681,23 +718,41 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun duckParams(): DuckParams {
         val p = DuckPresets.ALL[duckPresetIndex.coerceIn(0, DuckPresets.ALL.size - 1)]
-        return DuckParams(1f - duckAmount / 100f, p.attackMs, p.releaseMs)
+        return DuckParams(1f - duckAmount / 100f, p.attackMs, p.releaseMs, p.holdMs)
     }
 
-    private fun buildMix(a: AudioItem, music: PcmAudio, startMs: Long, loop: Boolean, duck: DuckParams?): MixSource {
+    private fun buildMix(
+        a: AudioItem, music: PcmAudio, startMs: Long, loop: Boolean, duck: DuckParams?, scope: MixScope
+    ): MixSource {
         val ch = max(a.pcm.channels, music.channels)
         val sr = a.pcm.sampleRate
-        val main = a.pcm.convertTo(sr, ch)
         val mus = convertedMusic(music, sr, ch)
-        return MixSource(main, mus, mus.msToFrame(startMs), loop, duck)
+        val full = a.pcm.convertTo(sr, ch)
+        return if (scope == MixScope.WHOLE) {
+            val marker = mus.msToFrame(startMs)
+            val total = max(mus.frames, marker + full.frames)
+            val env = duck?.let { Ducking.envelope(full, marker, total, it) }
+            val lead = if (duck != null) duck.attackMs * sr / 1000 else 0
+            MixSource(full, mus, marker, loop, env, 0, total, 0, lead)
+        } else {
+            val region = full.slice(a.startMs, a.endMs)
+            val offset = mus.msToFrame(startMs)
+            val env = duck?.let { Ducking.envelope(region, 0, region.frames, it) }
+            MixSource(region, mus, 0, loop, env, offset, region.frames, max(1, sr / 50), 0)
+        }
     }
 
-    /** Live preview: music from the beginning, main audio enters at the marker. Volumes are live. */
+    /** Live preview: volume changes are heard immediately. */
     fun previewMix(ducking: Boolean) {
         if (isBusy) return
         if (isPreviewPlaying && !isMusicPlaying) { stopPreview(); return }
         val a = selectedAudio ?: run { message = "Select an audio from the list first."; return }
         val music = mixMusicAudio() ?: run { message = "Select a music audio first."; return }
+        val scope = mixScope
+        if (scope == MixScope.SELECTION && a.endMs <= a.startMs) {
+            message = "Set the start and end markers in Selection first."
+            return
+        }
         val startMs = mixMusicStartMs
         val loop = mixLoop
         val duck = if (ducking) duckParams() else null
@@ -706,10 +761,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         busyText = "Preparing preview..."
         viewModelScope.launch {
             try {
-                val src = withContext(Dispatchers.Default) { buildMix(a, music, startMs, loop, duck) }
+                val src = withContext(Dispatchers.Default) { buildMix(a, music, startMs, loop, duck, scope) }
                 val sr = src.sampleRate
-                val from = max(0, src.markerFrame - 3 * sr - src.attackFrames)
-                val to = min(src.totalFrames, src.markerFrame + src.main.frames + 3 * sr)
+                val from: Int
+                val to: Int
+                if (scope == MixScope.WHOLE) {
+                    from = max(0, src.markerFrame - 3 * sr - src.leadFrames)
+                    to = min(src.totalFrames, src.markerFrame + src.main.frames + 3 * sr)
+                } else {
+                    from = 0
+                    to = min(src.totalFrames, 20 * sr)
+                }
                 stopPlayback()
                 isPreviewPlaying = true
                 isMusicPlaying = false
@@ -730,15 +792,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (isBusy) return
         val a = selectedAudio ?: run { message = "Select an audio from the list first."; return }
         val music = mixMusicAudio() ?: run { message = "Select a music audio first."; return }
+        val scope = mixScope
         val startMs = mixMusicStartMs
         val loop = mixLoop
         val duck = if (ducking) duckParams() else null
-        val mg = gain(mixMusicVol)
-        val ag = gain(mixAudioVol)
+        val mg = VolumeCurve.gain(mixMusicVol, VolumeCurve.MUSIC_BASE)
+        val ag = VolumeCurve.gain(mixAudioVol, VolumeCurve.AUDIO_BASE)
         val name = if (ducking) "Audio Ducking" else "Mix"
-        runEdit(name, "$name applied.", needRange = false) { item ->
-            val out = buildMix(item, music, startMs, loop, duck).render(mg, ag)
-            EditResult(out, 0L, out.durationMs)
+        runEdit(name, "$name applied.", needRange = scope == MixScope.SELECTION) { item ->
+            val rendered = buildMix(item, music, startMs, loop, duck, scope).render(mg, ag)
+            if (scope == MixScope.WHOLE) {
+                EditResult(rendered, 0L, rendered.durationMs)
+            } else {
+                val base = item.pcm.convertTo(item.pcm.sampleRate, rendered.channels)
+                val p = base.applyRegion(item.startMs, item.endMs) { rendered }
+                EditResult(p, item.startMs, min(item.endMs, p.durationMs))
+            }
         }
     }
 
@@ -785,27 +854,44 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun cancelExport() {
+        exportCancelled = true
+        exportStatus = "Cancelling..."
+    }
+
     private fun runExport(provider: (Context) -> Uri) {
         val a = selectedAudio ?: return
         if (isBusy) return
         stopAllPlayback()
         isBusy = true
         busyText = "Saving..."
+        exportCancelled = false
         exportProgress = 0f
         val settings = currentExportSettings()
+        exportStatus = "Saving audio as ${settings.format.label}..."
         viewModelScope.launch {
             val ctx = getApplication<Application>()
+            var created: Uri? = null
             try {
                 withContext(Dispatchers.IO) {
                     val uri = provider(ctx)
-                    AudioExporter.export(ctx, a.pcm, uri, settings) { p -> exportProgress = p }
+                    created = uri
+                    AudioExporter.export(ctx, a.pcm, uri, settings) { p ->
+                        if (exportCancelled) throw CancellationException("Saving cancelled")
+                        exportProgress = p
+                    }
                 }
                 audios = audios.map { if (it.id == a.id && it.pcm === a.pcm) it.copy(edited = false) else it }
                 message = "Whole audio saved as ${settings.format.label}."
+            } catch (c: CancellationException) {
+                created?.let { runCatching { DocumentsContract.deleteDocument(ctx.contentResolver, it) } }
+                message = "Saving cancelled."
             } catch (t: Throwable) {
+                created?.let { runCatching { DocumentsContract.deleteDocument(ctx.contentResolver, it) } }
                 fail("Save (${settings.format.label})", t, if (t is IllegalStateException) t.message else null)
             }
             exportProgress = -1f
+            exportStatus = ""
             isBusy = false
         }
     }

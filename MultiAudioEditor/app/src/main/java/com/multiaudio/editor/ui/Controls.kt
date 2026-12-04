@@ -68,7 +68,7 @@ fun VolumeControl(title: String, value: Int, onChange: (Int) -> Unit) {
                 value = value.toFloat(),
                 onValueChange = { onChange(it.roundToInt()) },
                 valueRange = MainViewModel.VOL_MIN.toFloat()..MainViewModel.VOL_MAX.toFloat(),
-                steps = 27,
+                steps = 29,
                 modifier = Modifier.weight(1f).semantics {
                     contentDescription = title
                     stateDescription = desc
@@ -160,10 +160,53 @@ fun ProgressCard(title: String, progress: Float) {
 }
 
 @Composable
-fun OptBtn(text: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+fun ChoiceButton(text: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     val m = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics {
         if (selected) stateDescription = "Selected"
     }
     if (selected) Button(onClick = onClick, enabled = enabled, modifier = m) { Text(text) }
     else OutlinedButton(onClick = onClick, enabled = enabled, modifier = m) { Text(text) }
+}
+
+@Composable
+fun LabeledSlider(
+    label: String,
+    valueText: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    onChange: (Float) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text("$label: $valueText", fontWeight = FontWeight.Bold)
+        Slider(
+            value = value,
+            onValueChange = onChange,
+            valueRange = range,
+            modifier = Modifier.semantics {
+                contentDescription = label
+                stateDescription = valueText
+            }
+        )
+    }
+}
+
+/** Popup with one button per option; tapping an option picks it and closes the popup. */
+@Composable
+fun ChoiceDialog(title: String, options: List<String>, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                options.forEachIndexed { i, label ->
+                    OutlinedButton(
+                        onClick = { onPick(i) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    ) { Text(label, textAlign = TextAlign.Center) }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
 }

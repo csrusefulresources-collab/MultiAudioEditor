@@ -21,6 +21,24 @@ enum class PlayMode(val label: String, val shortLabel: String) {
     RESUME("Beginning / Resume", "Resume")
 }
 
+enum class MixScope(val label: String) {
+    WHOLE("Whole audio: music plays from its beginning and the audio starts at the Start Marker"),
+    SELECTION("Selected part only: music is added only inside the selected part")
+}
+
+enum class CopySource(val label: String) {
+    SELECTION("Current Selection"),
+    START("Start of Audio (from the beginning to the Start Marker)"),
+    END("End of Audio (from the End Marker to the end)"),
+    FULL("Full Audio")
+}
+
+enum class PasteTarget(val label: String) {
+    SELECTION("Current Selection (replaces the selected part)"),
+    START("Start of Audio"),
+    END("End of Audio")
+}
+
 enum class SelectionMode(val label: String) {
     TYPING("Typing"),
     MARKER("Marker")
