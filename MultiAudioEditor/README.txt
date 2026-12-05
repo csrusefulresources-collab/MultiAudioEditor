@@ -16,3 +16,5 @@ Step 5 (v0.5): focused windows + back stack, fast preview, save progress %, Jies
 Step 6 (v0.6): real MP3 export (own encoder, MPEG-1/2/2.5), Selection All button, Copy/Paste popups,
         music on the selected part, volume curve -50..100 (-50 = mute), voice-activity Audio Ducking + more presets,
         focused Echo/Reverb controls with Preview and Save, Save dialog with progress and Cancel.
+Step 7 (v0.7): Silence Level for Audio Ducking, volume curve with default 50 (double-tap resets) and true mute at -50,
+        distinct Reverb presets with fine-tune sliders, real combo boxes for screen readers, return to Home after any applied action.

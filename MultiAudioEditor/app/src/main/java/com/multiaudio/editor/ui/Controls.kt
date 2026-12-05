@@ -1,6 +1,15 @@
 package com.multiaudio.editor.ui
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -53,7 +62,8 @@ fun SectionTitle(text: String) {
  * The value is read live, so it is also applied immediately while a preview is playing.
  */
 @Composable
-fun VolumeControl(title: String, value: Int, onChange: (Int) -> Unit) {
+fun VolumeControl(title: String, value: Int, defaultValue: Int = 50, onChange: (Int) -> Unit) {
+    val onChangeNow by rememberUpdatedState(onChange)
     val desc = "${if (value > 0) "+" else ""}$value percent"
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text("$title: ${if (value > 0) "+" else ""}$value%", fontWeight = FontWeight.Bold)
@@ -69,10 +79,16 @@ fun VolumeControl(title: String, value: Int, onChange: (Int) -> Unit) {
                 onValueChange = { onChange(it.roundToInt()) },
                 valueRange = MainViewModel.VOL_MIN.toFloat()..MainViewModel.VOL_MAX.toFloat(),
                 steps = 29,
-                modifier = Modifier.weight(1f).semantics {
-                    contentDescription = title
-                    stateDescription = desc
-                }
+                modifier = Modifier
+                    .weight(1f)
+                    .pointerInput(defaultValue) {
+                        detectTapGestures(onDoubleTap = { onChangeNow(defaultValue) })
+                    }
+                    .semantics {
+                        contentDescription = title
+                        stateDescription = desc
+                        onClick(label = "Reset to $defaultValue") { onChangeNow(defaultValue); true }
+                    }
             )
 
             OutlinedButton(
@@ -107,7 +123,45 @@ fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Combo box. It is built as a drop-down list (not a text field), so screen readers announce it as a
+ * combo box / drop-down list instead of a text box.
+ */
+@Composable
+fun ComboBox(
+    label: String,
+    shown: String,
+    spoken: String,
+    options: List<String>,
+    onPick: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp))
+                .clickable(role = Role.DropdownList, onClickLabel = "Open list") { expanded = true }
+                .semantics { contentDescription = "$label combo box, $spoken" }
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.labelSmall)
+                Text(shown, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+            }
+            Text("\u25BE")
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.forEachIndexed { i, o ->
+                DropdownMenuItem(text = { Text(o) }, onClick = { onPick(i); expanded = false })
+            }
+        }
+    }
+}
+
 @Composable
 fun SimpleCombo(
     label: String,
@@ -117,24 +171,8 @@ fun SimpleCombo(
     modifier: Modifier = Modifier,
     display: List<String>? = null
 ) {
-    var expanded by remember { mutableStateOf(false) }
     val full = options.getOrElse(index) { "" }
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }, modifier = modifier) {
-        OutlinedTextField(
-            value = display?.getOrNull(index) ?: full,
-            onValueChange = {},
-            readOnly = true,
-            singleLine = true,
-            label = { Text(label) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            modifier = Modifier.menuAnchor().fillMaxWidth().semantics { contentDescription = "$label, $full" }
-        )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            options.forEachIndexed { i, o ->
-                DropdownMenuItem(text = { Text(o) }, onClick = { onChange(i); expanded = false })
-            }
-        }
-    }
+    ComboBox(label, display?.getOrNull(index) ?: full, full, options, onChange, modifier)
 }
 
 /** Progress card with a percentage. The screen reader announces every 10%, not every 1%. */

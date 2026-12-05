@@ -122,26 +122,8 @@ fun RepeatButton(label: String, modifier: Modifier = Modifier, onStep: () -> Boo
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StepCombo(index: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier) {
-    var expanded by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }, modifier = modifier) {
-        OutlinedTextField(
-            value = stepLabel(StepPresets[index]),
-            onValueChange = {},
-            readOnly = true,
-            singleLine = true,
-            textStyle = TextStyle(fontSize = 12.sp),
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            modifier = Modifier.menuAnchor().semantics {
-                contentDescription = "Step size, ${stepLabel(StepPresets[index])}"
-            }
-        )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            StepPresets.forEachIndexed { i, ms ->
-                DropdownMenuItem(text = { Text(stepLabel(ms)) }, onClick = { onChange(i); expanded = false })
-            }
-        }
-    }
+    val labels = StepPresets.map { stepLabel(it) }
+    ComboBox("Step size", labels[index], labels[index], labels, onChange, modifier)
 }

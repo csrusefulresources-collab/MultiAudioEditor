@@ -66,8 +66,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var nextId = 1L
     private var pausedMs: Long? = null
 
-    @Volatile private var liveMusicGain = VolumeCurve.gain(0, VolumeCurve.MUSIC_BASE)
-    @Volatile private var liveAudioGain = VolumeCurve.gain(0, VolumeCurve.AUDIO_BASE)
+    @Volatile private var liveMusicGain = VolumeCurve.gain(VolumeCurve.DEFAULT, VolumeCurve.MUSIC_BASE)
+    @Volatile private var liveAudioGain = VolumeCurve.gain(VolumeCurve.DEFAULT, VolumeCurve.AUDIO_BASE)
     @Volatile private var exportCancelled = false
     private var musicCacheSrc: PcmAudio? = null
     private var musicCacheRate = 0
@@ -100,13 +100,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // mix / ducking
     var mixSourceId by mutableStateOf(MIX_NONE); private set
     var mixMusicStartMs by mutableStateOf(0L); private set
-    var mixMusicVol by mutableStateOf(0); private set
-    var mixAudioVol by mutableStateOf(0); private set
+    var mixMusicVol by mutableStateOf(VolumeCurve.DEFAULT); private set
+    var mixAudioVol by mutableStateOf(VolumeCurve.DEFAULT); private set
     var mixLoop by mutableStateOf(false); private set
     var musicPositionMs by mutableStateOf(0L); private set
     var isMusicPlaying by mutableStateOf(false); private set
     var duckPresetIndex by mutableStateOf(0); private set
     var duckAmount by mutableStateOf(DuckPresets.ALL[0].amount); private set
+    var duckSilence by mutableStateOf(DuckPresets.ALL[0].silence); private set
+    /** Increases whenever an action finished successfully: the app then returns to the Home screen. */
+    var homeRequest by mutableStateOf(0); private set
     var mixScope by mutableStateOf(MixScope.WHOLE); private set
     var exportStatus by mutableStateOf(""); private set
 
@@ -507,6 +510,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 positionMs = min(res.startMs, res.pcm.durationMs)
                 refreshHistory()
                 message = okMessage
+                homeRequest++
             } catch (t: Throwable) {
                 fail(feature, t)
             }
@@ -546,6 +550,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val clip = a.pcm.slice(s, e)
         clipboard = clip
         message = "Copied (${formatDuration(clip.durationMs)})."
+        homeRequest++
     }
 
     fun cutSelection() = runEdit("Cut", "Cut done.") { a ->
@@ -635,10 +640,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (options.none { it.first == mixSourceId }) mixSourceId = options.first().first
         mixMusicStartMs = 0L
         musicPositionMs = 0L
-        mixMusicVol = 0
-        mixAudioVol = 0
-        liveMusicGain = VolumeCurve.gain(0, VolumeCurve.MUSIC_BASE)
-        liveAudioGain = VolumeCurve.gain(0, VolumeCurve.AUDIO_BASE)
+        mixMusicVol = VolumeCurve.DEFAULT
+        mixAudioVol = VolumeCurve.DEFAULT
+        liveMusicGain = VolumeCurve.gain(VolumeCurve.DEFAULT, VolumeCurve.MUSIC_BASE)
+        liveAudioGain = VolumeCurve.gain(VolumeCurve.DEFAULT, VolumeCurve.AUDIO_BASE)
         mixLoop = false
         mixScope = MixScope.WHOLE
         return true
@@ -656,7 +661,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun updateDuckPreset(i: Int) {
         duckPresetIndex = i
         duckAmount = DuckPresets.ALL[i].amount
+        duckSilence = DuckPresets.ALL[i].silence
     }
+    fun updateDuckSilence(v: Int) { duckSilence = v.coerceIn(0, 100) }
     fun updateDuckAmount(v: Int) { duckAmount = v.coerceIn(10, 90) }
 
     /** Volume changes are heard immediately while a mix preview is playing. */
@@ -718,7 +725,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun duckParams(): DuckParams {
         val p = DuckPresets.ALL[duckPresetIndex.coerceIn(0, DuckPresets.ALL.size - 1)]
-        return DuckParams(1f - duckAmount / 100f, p.attackMs, p.releaseMs, p.holdMs)
+        return DuckParams(1f - duckAmount / 100f, p.attackMs, p.releaseMs, p.holdMs, duckSilence)
     }
 
     private fun buildMix(

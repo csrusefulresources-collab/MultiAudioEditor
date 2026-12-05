@@ -60,6 +60,13 @@ fun MixScreen(vm: MainViewModel, ducking: Boolean, onBack: () -> Unit) {
                 onChange = { vm.updateDuckPreset(it) },
                 modifier = Modifier.fillMaxWidth()
             )
+            LabeledSlider(
+                "Silence level", "${vm.duckSilence}%", vm.duckSilence.toFloat(), 0f..100f
+            ) { vm.updateDuckSilence(it.roundToInt()) }
+            Text(
+                "Higher values treat even very soft pauses as silence, so the music comes back up sooner.",
+                style = MaterialTheme.typography.bodySmall
+            )
             Text("Music is lowered by ${vm.duckAmount}% while the main audio plays", fontWeight = FontWeight.Bold)
             Slider(
                 value = vm.duckAmount.toFloat(),
@@ -120,7 +127,7 @@ fun MixScreen(vm: MainViewModel, ducking: Boolean, onBack: () -> Unit) {
         HorizontalDivider()
         SectionTitle("Volume")
         Text(
-            "-50 is mute, 0 is the balanced default, and higher values get louder.",
+            "-50 is mute and 50 is the balanced default. Double-tap a slider to return to 50. 100 is the loudest.",
             style = MaterialTheme.typography.bodySmall
         )
         VolumeControl("Audio volume", vm.mixAudioVol) { vm.updateAudioVol(it) }

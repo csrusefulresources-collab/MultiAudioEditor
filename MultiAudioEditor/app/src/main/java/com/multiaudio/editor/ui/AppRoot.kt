@@ -2,6 +2,7 @@ package com.multiaudio.editor.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -18,6 +19,15 @@ fun AppRoot(vm: MainViewModel) {
         .mapNotNull { runCatching { Screen.valueOf(it) }.getOrNull() }
         .ifEmpty { listOf(Screen.HOME) }
     val current = stack.last()
+
+    // After Apply / Cut / Copy / Paste / Trim / Mix ... finished, go straight back to the Home screen
+    var handledHome by rememberSaveable { mutableStateOf(0) }
+    LaunchedEffect(vm.homeRequest) {
+        if (vm.homeRequest != handledHome) {
+            handledHome = vm.homeRequest
+            stackStr = "HOME"
+        }
+    }
 
     fun push(s: Screen) { stackStr = (stack + s).joinToString(",") { it.name } }
     fun pop() { if (stack.size > 1) stackStr = stack.dropLast(1).joinToString(",") { it.name } }

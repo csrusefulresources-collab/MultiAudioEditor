@@ -15,7 +15,10 @@ import com.multiaudio.editor.audio.ReverbEffect
 import com.multiaudio.editor.audio.ReverbParams
 import com.multiaudio.editor.audio.ReverbPresets
 
-/** All reverb presets are rendered in stereo. Only the chosen preset's combo box and volume are shown. */
+/**
+ * All reverb presets are rendered in stereo. Only the chosen preset's combo box and its fine-tune
+ * controls (level, decay time, pre-delay, damping) are shown.
+ */
 @Composable
 fun ReverbScreen(vm: MainViewModel, onBack: () -> Unit) {
     var choice by remember { mutableStateOf<String?>(null) }
@@ -23,11 +26,14 @@ fun ReverbScreen(vm: MainViewModel, onBack: () -> Unit) {
     var hallIdx by remember { mutableIntStateOf(1) }
     var mountIdx by remember { mutableIntStateOf(0) }
     var caveIdx by remember { mutableIntStateOf(0) }
-    var volume by remember { mutableFloatStateOf(0.3f) }
+    var level by remember { mutableFloatStateOf(0.3f) }
+    var decay by remember { mutableFloatStateOf(1f) }
+    var preDelay by remember { mutableFloatStateOf(10f) }
+    var damping by remember { mutableFloatStateOf(0.3f) }
 
     LaunchedEffect(Unit) { vm.selectEffect(null) }
 
-    fun base(c: String?): Pair<String, ReverbParams>? = when (c) {
+    fun preset(c: String?): Pair<String, ReverbParams>? = when (c) {
         "short" -> "Short Stereo Reverb" to ReverbPresets.SHORT_STEREO
         "stereo" -> "Stereo Reverb" to ReverbPresets.STEREO
         "room" -> {
@@ -40,15 +46,21 @@ fun ReverbScreen(vm: MainViewModel, onBack: () -> Unit) {
         else -> null
     }
 
-    fun choose(c: String) {
-        choice = c
-        volume = base(c)?.second?.mix ?: 0.3f
+    /** Loads the preset's own values into the fine-tune sliders. */
+    fun load(c: String?) {
+        val p = preset(c)?.second ?: return
+        level = p.mix
+        decay = p.rt60
+        preDelay = p.preDelayMs.toFloat()
+        damping = p.damping
     }
 
-    LaunchedEffect(choice, roomIdx, hallIdx, mountIdx, caveIdx, volume) {
-        val b = base(choice)
+    fun choose(c: String) { choice = c; load(c) }
+
+    LaunchedEffect(choice, roomIdx, hallIdx, mountIdx, caveIdx, level, decay, preDelay, damping) {
+        val b = preset(choice)
         if (b != null) {
-            val p = b.second.copy(mix = volume)
+            val p = b.second.copy(mix = level, rt60 = decay, preDelayMs = preDelay.toInt(), damping = damping)
             vm.selectEffect(PendingEffect(b.first) { ReverbEffect.process(it, p) })
         }
     }
@@ -66,17 +78,20 @@ fun ReverbScreen(vm: MainViewModel, onBack: () -> Unit) {
         if (c == null) {
             Text("Choose a reverb preset.")
         } else {
-            SectionTitle("${base(c)?.first ?: ""} settings")
+            SectionTitle("${preset(c)?.first ?: ""} settings")
             when (c) {
                 "room" -> SimpleCombo(
                     "Room size (meters)", ReverbPresets.ROOM_SIZES.map { "$it meter" },
-                    roomIdx, { roomIdx = it }
+                    roomIdx, { roomIdx = it; load("room") }
                 )
-                "hall" -> SimpleCombo("Hall size", ReverbPresets.HALLS, hallIdx, { hallIdx = it })
-                "mountain" -> SimpleCombo("Height and position", ReverbPresets.MOUNTAINS, mountIdx, { mountIdx = it })
-                "cave" -> SimpleCombo("Cave type", ReverbPresets.CAVES, caveIdx, { caveIdx = it })
+                "hall" -> SimpleCombo("Hall size", ReverbPresets.HALLS, hallIdx, { hallIdx = it; load("hall") })
+                "mountain" -> SimpleCombo("Height and position", ReverbPresets.MOUNTAINS, mountIdx, { mountIdx = it; load("mountain") })
+                "cave" -> SimpleCombo("Cave type", ReverbPresets.CAVES, caveIdx, { caveIdx = it; load("cave") })
             }
-            LabeledSlider("Reverb volume", "${(volume * 100).toInt()}%", volume, 0f..1f) { volume = it }
+            LabeledSlider("Reverb level", "${(level * 100).toInt()}%", level, 0f..1f) { level = it }
+            LabeledSlider("Decay time", "%.1f s".format(decay), decay, 0.1f..8f) { decay = it }
+            LabeledSlider("Pre-delay", "${preDelay.toInt()} ms", preDelay, 0f..150f) { preDelay = it }
+            LabeledSlider("Damping (muffled tone)", "${(damping * 100).toInt()}%", damping, 0f..0.9f) { damping = it }
             EffectActions(vm)
         }
     }
