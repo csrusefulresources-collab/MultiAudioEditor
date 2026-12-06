@@ -18,3 +18,6 @@ Step 6 (v0.6): real MP3 export (own encoder, MPEG-1/2/2.5), Selection All button
         focused Echo/Reverb controls with Preview and Save, Save dialog with progress and Cancel.
 Step 7 (v0.7): Silence Level for Audio Ducking, volume curve with default 50 (double-tap resets) and true mute at -50,
         distinct Reverb presets with fine-tune sliders, real combo boxes for screen readers, return to Home after any applied action.
+Step 8 (v0.8): speech-activity ducking (distinct presets, live rebuild), Mix without ducking, live low-latency preview with ramped gains,
+        reverb rebuilt (Room/Hall/Mountain/Cave with echo loop, full fine-tune controls, type combo with Room default),
+        clean Short Echo and ping-pong Stereo Echo (Medium Echo unchanged).

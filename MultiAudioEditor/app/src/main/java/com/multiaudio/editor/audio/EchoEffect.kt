@@ -12,9 +12,12 @@ data class EchoParams(
 )
 
 object EchoPresets {
-    val SHORT = EchoParams(120, 135, 0.30f, 0.60f)
+    /** Crisp slap-back: one short delay (100 ms) on both sides, few quiet repeats. */
+    val SHORT = EchoParams(100, 100, 0.20f, 0.50f)
+    /** Unchanged. */
     val MEDIUM = EchoParams(350, 385, 0.45f, 0.60f)
-    val STEREO = EchoParams(250, 375, 0.50f, 0.70f, pingPong = true)
+    /** Clean ping-pong: echoes alternate left, right, left ... with the same spacing and a clear separation. */
+    val STEREO = EchoParams(280, 280, 0.50f, 0.60f, pingPong = true)
 }
 
 /**

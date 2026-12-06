@@ -23,6 +23,8 @@ import com.multiaudio.editor.audio.MixSource
 import com.multiaudio.editor.audio.PcmAudio
 import com.multiaudio.editor.audio.PcmPlayer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -69,6 +71,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     @Volatile private var liveMusicGain = VolumeCurve.gain(VolumeCurve.DEFAULT, VolumeCurve.MUSIC_BASE)
     @Volatile private var liveAudioGain = VolumeCurve.gain(VolumeCurve.DEFAULT, VolumeCurve.AUDIO_BASE)
     @Volatile private var exportCancelled = false
+    private var activeMix: MixSource? = null
+    private var activeDucking = false
+    private var duckJob: Job? = null
+    private var effectPreviewActive = false
+    private var effectPreviewPos = 0L
+    private var effectPreviewAudio: AudioItem? = null
+    private var effectRefreshJob: Job? = null
     private var musicCacheSrc: PcmAudio? = null
     private var musicCacheRate = 0
     private var musicCacheCh = 0
@@ -379,6 +388,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val p = previewPlayer.stop()
         isPreviewPlaying = false
         isMusicPlaying = false
+        activeMix = null
+        effectPreviewActive = false
+        duckJob?.cancel()
+        effectRefreshJob?.cancel()
         return p
     }
 
@@ -585,7 +598,31 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------------- effects (echo / reverb) ----------------
 
-    fun selectEffect(e: PendingEffect?) { pendingEffect = e }
+    fun selectEffect(e: PendingEffect?) {
+        pendingEffect = e
+        if (e != null && effectPreviewActive && isPreviewPlaying) scheduleEffectRefresh(e)
+    }
+
+    /** While an effect preview is playing, moving a slider re-renders it and continues from the same spot. */
+    private fun scheduleEffectRefresh(eff: PendingEffect) {
+        val a = effectPreviewAudio ?: return
+        effectRefreshJob?.cancel()
+        effectRefreshJob = viewModelScope.launch {
+            delay(250)
+            try {
+                val end = min(a.endMs, a.startMs + PREVIEW_MS)
+                val pcm = withContext(Dispatchers.Default) {
+                    eff.transform(a.pcm.slice(a.startMs, end).toStereo())
+                }
+                if (effectPreviewActive) {
+                    val from = min(effectPreviewPos, pcm.durationMs)
+                    playPreview(pcm, from, false, { effectPreviewPos = it }) { effectPreviewActive = false }
+                }
+            } catch (t: Throwable) {
+                fail("Preview (${eff.name})", t)
+            }
+        }
+    }
 
     /** Fast preview: only the first 10 seconds of the selected part are rendered. */
     fun previewEffect() {
@@ -602,7 +639,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val pcm = withContext(Dispatchers.Default) {
                     eff.transform(a.pcm.slice(a.startMs, end).toStereo())
                 }
-                playPreview(pcm, 0L, false)
+                effectPreviewAudio = a
+                effectPreviewPos = 0L
+                playPreview(pcm, 0L, false, { effectPreviewPos = it }) { effectPreviewActive = false }
+                effectPreviewActive = true
             } catch (t: Throwable) {
                 fail("Preview (${eff.name})", t)
             }
@@ -662,9 +702,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         duckPresetIndex = i
         duckAmount = DuckPresets.ALL[i].amount
         duckSilence = DuckPresets.ALL[i].silence
+        refreshDuckEnvelope()
     }
-    fun updateDuckSilence(v: Int) { duckSilence = v.coerceIn(0, 100) }
-    fun updateDuckAmount(v: Int) { duckAmount = v.coerceIn(10, 90) }
+    fun updateDuckSilence(v: Int) { duckSilence = v.coerceIn(0, 100); refreshDuckEnvelope() }
+
+    /** While a Ducking preview plays, preset / amount / silence changes are rebuilt and heard live. */
+    private fun refreshDuckEnvelope() {
+        val src = activeMix ?: return
+        if (!activeDucking || !isPreviewPlaying) return
+        val params = duckParams()
+        duckJob?.cancel()
+        duckJob = viewModelScope.launch {
+            delay(120)
+            val env = withContext(Dispatchers.Default) {
+                Ducking.envelope(src.main, src.markerFrame, src.totalFrames, params)
+            }
+            src.duckEnv = env
+        }
+    }
+    fun updateDuckAmount(v: Int) { duckAmount = v.coerceIn(10, 90); refreshDuckEnvelope() }
 
     /** Volume changes are heard immediately while a mix preview is playing. */
     fun updateMusicVol(v: Int) {
@@ -782,11 +838,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 stopPlayback()
                 isPreviewPlaying = true
                 isMusicPlaying = false
+                activeMix = src
+                activeDucking = ducking
                 previewPlayer.playLive(
-                    sr, src.channels, from, to, 2048,
+                    sr, src.channels, from, to, 1024,
                     fill = { s, n, dst -> src.fill(s, n, dst, liveMusicGain, liveAudioGain) },
                     onPosition = {},
-                    onFinished = { isPreviewPlaying = false }
+                    onFinished = { isPreviewPlaying = false; activeMix = null },
+                    lowLatency = true
                 )
             } catch (t: Throwable) {
                 fail(if (ducking) "Audio Ducking preview" else "Mix preview", t)

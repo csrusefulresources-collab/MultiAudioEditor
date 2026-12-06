@@ -1,14 +1,16 @@
 package com.multiaudio.editor.audio
 
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sqrt
 
 /**
- * Ducking preset.
- *  attack  : how early / fast the music goes down when the voice starts
+ * Ducking preset (auto-ducking of the music under the voice).
+ *  attack  : how long the music takes to go down (it starts early, so it is already down when the voice begins)
  *  hold    : how long a pause must last before the music starts coming back
- *  release : how smoothly the music fades back in on silence
+ *  release : how smoothly the music fades back up on silence
  *  amount  : default percentage the music is lowered by while the voice speaks
  *  silence : default Silence Level (0-100, higher = even very soft pauses count as silence)
  */
@@ -18,13 +20,13 @@ data class DuckPreset(
 
 object DuckPresets {
     val ALL = listOf(
-        DuckPreset("Fast", 20, 150, 20, 70, 85),
-        DuckPreset("Slow", 300, 1200, 400, 70, 55),
-        DuckPreset("Half Second Fade", 500, 500, 250, 70, 60),
-        DuckPreset("Fast Fading", 100, 800, 120, 75, 75),
-        DuckPreset("Voice Over (Balanced)", 150, 700, 250, 65, 65),
-        DuckPreset("Podcast (Gentle)", 200, 1000, 450, 50, 55),
-        DuckPreset("Strong Dip", 40, 400, 150, 85, 70),
+        DuckPreset("Fast", 20, 150, 30, 70, 85),                  // snappy: dips and returns almost instantly
+        DuckPreset("Slow", 400, 1500, 400, 70, 55),               // gentle, long transitions
+        DuckPreset("Half Second Fade", 500, 500, 250, 70, 60),    // 0.5 s fade both ways
+        DuckPreset("Fast Fading", 40, 900, 150, 80, 75),          // dips very fast, comes back smoothly
+        DuckPreset("Voice Over (Balanced)", 120, 700, 250, 65, 65),
+        DuckPreset("Podcast (Gentle)", 250, 1000, 450, 50, 55),
+        DuckPreset("Strong Dip", 30, 400, 150, 90, 70),
         DuckPreset("Long Smooth Fade", 800, 2000, 500, 70, 55)
     )
 }
@@ -50,8 +52,12 @@ object VolumeCurve {
 }
 
 /**
- * Voice-activity driven ducking envelope: the music goes down while the voice speaks and fades back in
- * on any pause. Silence Level decides how soft a pause may be to still count as silence.
+ * Speech-activity ducking envelope (side-chain style).
+ *  1. loudness of the voice (RMS over ~6 ms)
+ *  2. peak follower with a ~60 ms release, so the tiny gaps between syllables are not mistaken for silence
+ *  3. on / off decision with hysteresis and a hold time (Silence Level sets how soft a pause may be)
+ *  4. look-ahead so the music is already down when the voice begins
+ *  5. smooth attack / release curves, applied in dB so the fades sound even
  */
 object Ducking {
     const val BLOCK = 64
@@ -61,7 +67,6 @@ object Ducking {
         val ch = voice.channels
         val nb = (totalFrames + BLOCK - 1) / BLOCK + 2
 
-        // energy per block, then RMS over ~6 ms so the level follows the speech smoothly
         val ss = FloatArray(nb)
         for (b in 0 until nb) {
             val s = max(b * BLOCK - voiceStartFrame, 0)
@@ -81,41 +86,60 @@ object Ducking {
         for (b in 0 until nb) {
             var sum = 0f
             for (k in b - 1..b + 2) if (k in 0 until nb) sum += ss[k]
-            level[b] = kotlin.math.sqrt(sum / (4 * BLOCK))
+            level[b] = sqrt(sum / (4 * BLOCK))
+        }
+
+        // follower: instant attack, ~60 ms release
+        val follow = FloatArray(nb)
+        val decay = exp(-BLOCK / (0.06f * sr))
+        var f = 0f
+        for (b in 0 until nb) {
+            f = max(level[b], f * decay)
+            follow[b] = f
         }
 
         // reference = loud speech level (90th percentile of the non-silent blocks)
-        val sorted = level.copyOf()
+        val sorted = follow.copyOf()
         sorted.sort()
         var first = 0
         while (first < nb && sorted[first] <= 1e-5f) first++
         val ref = if (first >= nb) 0f else sorted[min(nb - 1, first + ((nb - first) * 0.9f).toInt())]
         // Silence Level 0..100 -> a pause counts when it is 50 dB .. 10 dB below the speech
         val belowDb = 50f - 0.4f * d.silenceLevel.coerceIn(0, 100)
-        val thr = max(ref * Math.pow(10.0, -belowDb / 20.0).toFloat(), 1e-4f)
+        val thrOn = max(ref * Math.pow(10.0, -belowDb / 20.0).toFloat(), 1e-4f)
+        val thrOff = thrOn * 0.6f
 
         val holdB = max(1, d.holdMs * sr / 1000 / BLOCK)
         val atkB = max(1, d.attackMs * sr / 1000 / BLOCK)
         val relB = max(1, d.releaseMs * sr / 1000 / BLOCK)
 
         val target = BooleanArray(nb)
+        var on = false
         var cnt = 0
         for (b in 0 until nb) {
-            val active = level[b] > thr
-            if (active) cnt = holdB else if (cnt > 0) cnt--
-            target[b] = active || cnt > 0
+            val v = follow[b]
+            if (on) {
+                if (v < thrOff) { on = false; cnt = holdB }
+            } else if (v > thrOn) {
+                on = true; cnt = 0
+            } else if (cnt > 0) {
+                cnt--
+            }
+            target[b] = on || cnt > 0
         }
-        var ahead = 0   // look-ahead: start lowering the music before the voice begins
+        var ahead = 0   // look-ahead: the fade-down finishes exactly when the voice starts
         for (b in nb - 1 downTo 0) {
             if (target[b]) ahead = atkB
             else if (ahead > 0) { target[b] = true; ahead-- }
         }
-        val depth = 1f - d.gain
+
+        val duck = d.gain.coerceIn(0.05f, 1f).toDouble()
         val env = FloatArray(nb)
-        var cur = 1f
+        var p = 0f
         for (b in 0 until nb) {
-            cur = if (target[b]) max(d.gain, cur - depth / atkB) else min(1f, cur + depth / relB)
-            env[b] = cur
+            p = if (target[b]) min(1f, p + 1f / atkB) else max(0f, p - 1f / relB)
+            val s = p * p * (3f - 2f * p)                 // smooth start and end of every fade
+            env[b] = Math.pow(duck, s.toDouble()).toFloat()   // dB-linear fade
         }
         return env
     }
@@ -126,14 +150,14 @@ object Ducking {
  *  - markerFrame : output frame where the main audio starts
  *  - musicOffset : frame of the music that plays at output frame 0
  *  - loop        : repeat the music (from musicOffset) when it ends
- *  - duckEnv     : optional music gain envelope (one value per Ducking.BLOCK output frames)
+ *  - duckEnv     : music gain envelope for Audio Ducking. null = plain mixing with NO ducking.
  */
 class MixSource(
     val main: PcmAudio,
     val music: PcmAudio,
     val markerFrame: Int,
     val loop: Boolean,
-    private val duckEnv: FloatArray?,
+    @Volatile var duckEnv: FloatArray?,
     private val musicOffset: Int,
     val totalFrames: Int,
     private val edgeFadeFrames: Int,
@@ -142,12 +166,23 @@ class MixSource(
     val channels = main.channels
     val sampleRate = main.sampleRate
 
-    /** Writes [n] mixed frames starting at [startFrame] into [dst]. Gains are passed per call (live volume). */
+    private var lastMusicGain = Float.NaN
+    private var lastAudioGain = Float.NaN
+
+    /**
+     * Writes [n] mixed frames starting at [startFrame] into [dst].
+     * The gains are read for every chunk (live volume) and ramped inside the chunk, so slider moves are
+     * heard immediately and without clicks.
+     */
     fun fill(startFrame: Int, n: Int, dst: ShortArray, musicGain: Float, audioGain: Float, dstOffset: Int = 0) {
         val ch = channels
         val mf = music.frames
         val af = main.frames
         val segLen = mf - musicOffset
+        val env = duckEnv
+        if (lastMusicGain.isNaN()) { lastMusicGain = musicGain; lastAudioGain = audioGain }
+        val m0 = lastMusicGain
+        val a0 = lastAudioGain
         for (k in 0 until n) {
             val i = startFrame + k
             val mi = when {
@@ -157,8 +192,10 @@ class MixSource(
                 else -> -1
             }
             val ai = i - markerFrame
-            var mg = musicGain
-            if (duckEnv != null) mg *= duckEnv[i / Ducking.BLOCK]
+            val t = (k + 1).toFloat() / n
+            var mg = m0 + (musicGain - m0) * t
+            val ag = a0 + (audioGain - a0) * t
+            if (env != null) mg *= env[min(i / Ducking.BLOCK, env.size - 1)]
             if (edgeFadeFrames > 0) {
                 val f1 = (i + 1).toFloat() / edgeFadeFrames
                 val f2 = (totalFrames - i).toFloat() / edgeFadeFrames
@@ -167,10 +204,12 @@ class MixSource(
             for (c in 0 until ch) {
                 var v = 0f
                 if (mi >= 0) v += music.samples[mi * ch + c] * mg
-                if (ai in 0 until af) v += main.samples[ai * ch + c] * audioGain
+                if (ai in 0 until af) v += main.samples[ai * ch + c] * ag
                 dst[dstOffset + k * ch + c] = softClip(v)
             }
         }
+        lastMusicGain = musicGain
+        lastAudioGain = audioGain
     }
 
     fun render(musicGain: Float, audioGain: Float): PcmAudio {

@@ -5,6 +5,7 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.Handler
 import android.os.Looper
+import kotlin.math.max
 import kotlin.math.min
 
 /** Streams PCM through AudioTrack. Callbacks run on the main thread. */
@@ -49,7 +50,8 @@ class PcmPlayer {
         chunkFrames: Int,
         fill: (startFrame: Int, frames: Int, dst: ShortArray) -> Unit,
         onPosition: (Long) -> Unit,
-        onFinished: () -> Unit
+        onFinished: () -> Unit,
+        lowLatency: Boolean = false
     ) {
         stop()
         val ch = channels
@@ -74,7 +76,8 @@ class PcmPlayer {
                     .setChannelMask(mask)
                     .build()
             )
-            .setBufferSizeInBytes(minBuf * 2)
+            .setBufferSizeInBytes(if (lowLatency) max(minBuf, chunkFrames * ch * 4) else minBuf * 2)
+            .setPerformanceMode(if (lowLatency) AudioTrack.PERFORMANCE_MODE_LOW_LATENCY else AudioTrack.PERFORMANCE_MODE_NONE)
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
 
