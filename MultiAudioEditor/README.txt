@@ -1,0 +1,30 @@
+Multi Audio Editor - Step 2 (v0.2)
+Kotlin + Jetpack Compose (Material 3), minSdk 24, compileSdk 34
+AGP 8.5.2, Kotlin 2.0.20, Gradle 8.9, JDK 17.
+
+Step 1: Home, Settings (Typing/Marker), multi import (max 4), list, tap-to-select.
+Step 2: Selection screen (Marker + Typing), playback (Play/Pause, +-10s), Edit panel
+        (Trim, Delete, Copy, Cut, Paste, Echo presets + Custom, stereo), Save (WAV).
+Step 3 (v0.3): Selection "Save" returns to Home; import progress bar with %;
+        empty-list heading removed; Home "Save" button (appears after editing) exports WAV.
+Step 4 (v0.4): Effects menu (Echo, Reverb presets, Mix), Play 1/2/3/Stop, effects + mix only on the
+        selected part (preview + apply), volume sliders -40..100, music loop/start point. Save = whole audio.
+Step 5 (v0.5): focused windows + back stack, fast preview, save progress %, Jieshuo/TalkBack support,
+        English messages, Mix (music = bed, audio over it at Start Marker), live volume sliders, Audio Ducking,
+        Play Mode combo, Undo/Redo, close audio (long press), export settings (WAV, FLAC, M4A, AAC, OGG/Opus),
+        ask-before-saving + default folder, APK error log. minSdk 26.
+Step 6 (v0.6): real MP3 export (own encoder, MPEG-1/2/2.5), Selection All button, Copy/Paste popups,
+        music on the selected part, volume curve -50..100 (-50 = mute), voice-activity Audio Ducking + more presets,
+        focused Echo/Reverb controls with Preview and Save, Save dialog with progress and Cancel.
+Step 7 (v0.7): Silence Level for Audio Ducking, volume curve with default 50 (double-tap resets) and true mute at -50,
+        distinct Reverb presets with fine-tune sliders, real combo boxes for screen readers, return to Home after any applied action.
+Step 8 (v0.8): speech-activity ducking (distinct presets, live rebuild), Mix without ducking, live low-latency preview with ramped gains,
+        reverb rebuilt (Room/Hall/Mountain/Cave with echo loop, full fine-tune controls, type combo with Room default),
+        clean Short Echo and ping-pong Stereo Echo (Medium Echo unchanged).
+Step 9 (v0.9): clearer reverb (diffused tail, cleaned lows/highs, soft limiter), Fast / Fast Fading names swapped,
+        long audios import at a size that fits memory (streamed, no extra copy), exact marker positions,
+        Replace + Paste as Selection, Save of a selected part without editing.
+Step 10 (v0.10): reverb rebuilt and calibrated per space (room / hall / mountain echoes / cave) with clip protection,
+        Echo modes in one combo box, Telephonic Effect (Old, Modern, HD, Mobile, Walkie-Talkie),
+        music start marker mode (Cut Previous Music / Set Music Start Marker) and exact preview start,
+        Replace button on the Edit screen, APK Error Log now also records actions, effect settings and results (with Share).
