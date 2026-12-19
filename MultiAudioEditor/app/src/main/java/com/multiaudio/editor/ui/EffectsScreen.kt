@@ -1,0 +1,29 @@
+package com.multiaudio.editor.ui
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.multiaudio.editor.MainViewModel
+
+/** Effects menu: each entry opens its own dedicated window. */
+@Composable
+fun EffectsScreen(vm: MainViewModel, onOpen: (Screen) -> Unit, onBack: () -> Unit) {
+    ScreenScaffold("Effects", vm, onBack) {
+        val a = vm.selectedAudio
+        Text(if (a == null) "No audio selected." else "Audio: ${a.name}")
+        MenuBtn("Echo") { onOpen(Screen.ECHO) }
+        MenuBtn("Reverb") { onOpen(Screen.REVERB) }
+        MenuBtn("Telephonic Effect") { onOpen(Screen.TELEPHONE) }
+        MenuBtn("Audio Ducking") { if (vm.openMix()) onOpen(Screen.DUCKING) }
+        MenuBtn("Mix") { if (vm.openMix()) onOpen(Screen.MIX) }
+    }
+}
+
+@Composable
+private fun MenuBtn(text: String, onClick: () -> Unit) {
+    Button(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(text) }
+}
