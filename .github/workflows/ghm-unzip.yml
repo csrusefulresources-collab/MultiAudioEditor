@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       zips:
-        description: Zip files in the repository, separated by |
+        description: Zip files in the repository or release assets (release:TAG:NAME), separated by |
         required: true
       dest:
         description: Folder to extract into (empty = repository root)
@@ -25,6 +25,8 @@ jobs:
           python-version: '3.11'
       - name: Extract the zip files
         env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           GHM_ZIPS: ${{ github.event.inputs.zips }}
           GHM_DEST: ${{ github.event.inputs.dest }}
           GHM_FLATTEN: ${{ github.event.inputs.flatten }}
