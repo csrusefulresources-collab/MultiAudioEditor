@@ -61,7 +61,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * GitHub Manager Auto Update (kit version 11).
+ * GitHub Manager Auto Update (kit version 12).
  * Added to the app automatically at build time. It
  *  - checks the latest GitHub Release of this repository every time the app is opened (and again every 30 minutes),
  *  - keeps retrying with growing pauses, and as soon as the network comes back, if a check failed,
@@ -640,39 +640,66 @@ public class GhmProvider extends ContentProvider {
                 String error = null;
                 try {
                     if (out.exists()) out.delete();
-                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-                    c.setConnectTimeout(20000);
-                    c.setReadTimeout(30000);
-                    c.setRequestProperty("User-Agent", "GhmAutoUpdate");
-                    int code = c.getResponseCode();
-                    if (code != 200) throw new IOException("HTTP " + code);
-                    final long total = c.getContentLength() > 0 ? c.getContentLength() : expected;
-                    InputStream in = c.getInputStream();
-                    FileOutputStream fos = new FileOutputStream(out);
-                    byte[] buf = new byte[32 * 1024];
-                    long done = 0;
+                    long have = 0;
+                    long total = expected;
                     long lastPost = 0;
-                    int n;
-                    while ((n = in.read(buf)) > 0) {
+                    int tries = 0;
+                    boolean finished = false;
+                    // a big APK: when the connection drops, it continues from where it stopped (up to 8 tries)
+                    while (!finished) {
                         if (cancelDownload) throw new IOException("cancelled");
-                        fos.write(buf, 0, n);
-                        done += n;
-                        long now = System.currentTimeMillis();
-                        if (total > 0 && now - lastPost > 300) {
-                            lastPost = now;
-                            final int pct = (int) (done * 100 / total);
-                            final long dn = done;
-                            UI.post(new Runnable() {
-                                @Override public void run() {
-                                    bar.setProgress(pct);
-                                    text.setText("Downloading update... " + pct + "% (" + (dn / 1024 / 1024) + " MB of " + (total / 1024 / 1024) + " MB)");
+                        tries++;
+                        try {
+                            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                            c.setConnectTimeout(20000);
+                            c.setReadTimeout(30000);
+                            c.setRequestProperty("User-Agent", "GhmAutoUpdate");
+                            if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
+                            int code = c.getResponseCode();
+                            boolean append = false;
+                            if (code == 206 && have > 0) {
+                                append = true;
+                            } else if (code == 200) {
+                                have = 0; // the whole file comes (also when the server cannot continue)
+                            } else {
+                                throw new IOException("HTTP " + code);
+                            }
+                            long len = c.getContentLength();
+                            if (len > 0) total = have + len;
+                            InputStream in = c.getInputStream();
+                            FileOutputStream fos = new FileOutputStream(out, append);
+                            try {
+                                byte[] buf = new byte[128 * 1024];
+                                int n;
+                                while ((n = in.read(buf)) > 0) {
+                                    if (cancelDownload) throw new IOException("cancelled");
+                                    fos.write(buf, 0, n);
+                                    have += n;
+                                    long now = System.currentTimeMillis();
+                                    if (total > 0 && now - lastPost > 300) {
+                                        lastPost = now;
+                                        final int pct = (int) (have * 100 / total);
+                                        final long dn = have;
+                                        final long tt = total;
+                                        UI.post(new Runnable() {
+                                            @Override public void run() {
+                                                bar.setProgress(pct);
+                                                text.setText("Downloading update... " + pct + "% (" + (dn / 1024 / 1024) + " MB of " + (tt / 1024 / 1024) + " MB)");
+                                            }
+                                        });
+                                    }
                                 }
-                            });
+                            } finally {
+                                try { fos.close(); } catch (IOException ignored) { }
+                                try { in.close(); } catch (IOException ignored) { }
+                            }
+                            if (total > 0 && have < total) throw new IOException("the connection ended early");
+                            finished = true;
+                        } catch (IOException e) {
+                            if ("cancelled".equals(e.getMessage()) || tries >= 8) throw e;
+                            try { Thread.sleep(Math.min(1500L * tries, 8000L)); } catch (InterruptedException ie) { throw new IOException("cancelled"); }
                         }
                     }
-                    fos.flush();
-                    fos.close();
-                    in.close();
                     if (expected > 0 && out.length() != expected) throw new IOException("incomplete download");
                     if (info.sha256.length() == 64 && !info.sha256.equalsIgnoreCase(sha256Of(out))) {
                         throw new IOException("the downloaded file is damaged (checksum does not match)");
