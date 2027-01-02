@@ -321,6 +321,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         ErrorLog.enabled = errorLogEnabled
         ErrorLog.session(app)
         LibraryStore.video = prefs.getBoolean("video_mode", false)
+        ConvertEngine.appVideo = LibraryStore.video
+        ConvertEngine.videoMode = LibraryStore.video
         checkRecover()
     }
 
@@ -1703,8 +1705,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         exportCancelled = false
         exportProgress = 0f
         val settings = currentExportSettings()
-        exportStatus = "Saving ${parts.size} Save Selection parts one by one as ${settings.format.label}..."
-        ErrorLog.action("Save split part by part (${settings.format.label})", "parts=${parts.size} total=${formatDuration(splitTotalMs())}")
+        exportStatus = "Saving ${parts.size} Save Selection parts one by one as $saveLabel..."
+        ErrorLog.action("Save split part by part ($saveLabel)", "parts=${parts.size} total=${formatDuration(splitTotalMs())}")
         viewModelScope.launch {
             val ctx = getApplication<Application>()
             var created: Uri? = null
@@ -1732,7 +1734,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         exportStatus = "Saved $done of ${parts.size} parts..."
                     }
                 }
-                message = "All ${parts.size} Save Selection parts were saved one by one as ${settings.format.label}."
+                message = "All ${parts.size} Save Selection parts were saved one by one as $saveLabel."
             } catch (c: CancellationException) {
                 created?.let { runCatching { DocumentsContract.deleteDocument(ctx.contentResolver, it) } }
                 message = "Saving cancelled. $done of ${parts.size} parts were saved."
@@ -1749,6 +1751,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // ---------------- Video Mode + Slideshow ----------------
 
     var videoMode by mutableStateOf(prefs.getBoolean("video_mode", false)); private set
+
+    /** The launcher icon name follows the mode: Multi Audio Editor / Multi Video Editor (two launcher aliases). */
+    private fun setLauncherName(video: Boolean) {
+        try {
+            val ctx = getApplication<Application>()
+            val pm = ctx.packageManager
+            fun set(name: String, on: Boolean) {
+                val cn = android.content.ComponentName(ctx, "com.multiaudio.editor.$name")
+                val want = if (on) android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED else android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                if (pm.getComponentEnabledSetting(cn) != want) pm.setComponentEnabledSetting(cn, want, android.content.pm.PackageManager.DONT_KILL_APP)
+            }
+            // the new name is switched on first, so the app icon never disappears
+            set(if (video) "VideoLauncher" else "AudioLauncher", true)
+            set(if (video) "AudioLauncher" else "VideoLauncher", false)
+        } catch (t: Throwable) {
+            ErrorLog.log("Launcher name", t)
+        }
+    }
 
     /** MIME type / extension of what Save makes: an MP4 video in Video Mode, the chosen audio format otherwise. */
     val saveMime: String get() = if (videoMode) "video/mp4" else exportFormat.mime
@@ -1784,8 +1804,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         videoMode = v
         LibraryStore.video = v
         prefs.edit().putBoolean("video_mode", v).apply()
-        if (v) { ConvertEngine.videoMode = true } else { ConvertEngine.videoMode = false }
+        ConvertEngine.appVideo = v
+        ConvertEngine.toAudio = false
+        ConvertEngine.videoMode = v
         ConvertEngine.clearAll()
+        setLauncherName(v)
         goHomeTick++
         message = if (v) "Video Mode: your videos have their own list and history." else "Audio Mode: your audios have their own list and history."
         checkRecover()
@@ -1978,8 +2001,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         exportCancelled = false
         exportProgress = 0f
         val settings = currentExportSettings()
-        exportStatus = "Saving ${list.size} part(s) as ${settings.format.label}..."
-        ErrorLog.action("Save split audios (${settings.format.label})", "parts=${list.size}")
+        exportStatus = "Saving ${list.size} part(s) as $saveLabel..."
+        ErrorLog.action("Save split audios ($saveLabel)", "parts=${list.size}")
         viewModelScope.launch {
             val ctx = getApplication<Application>()
             var created: Uri? = null
@@ -2006,7 +2029,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         exportStatus = "Saved $done of ${list.size}..."
                     }
                 }
-                message = if (list.size == 1) "part_${list[0].first + 1} saved as ${settings.format.label}." else "All ${list.size} parts were saved as ${settings.format.label}."
+                message = if (list.size == 1) "part_${list[0].first + 1} saved as $saveLabel." else "All ${list.size} parts were saved as $saveLabel."
             } catch (c: CancellationException) {
                 created?.let { runCatching { DocumentsContract.deleteDocument(ctx.contentResolver, it) } }
                 message = "Saving cancelled. $done of ${list.size} parts were saved."

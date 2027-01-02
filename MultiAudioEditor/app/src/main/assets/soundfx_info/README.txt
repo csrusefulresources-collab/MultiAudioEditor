@@ -1,6 +1,6 @@
 SOUND EFFECTS LIBRARY (FINAL, LOW SIZE)
 
-Total: 1758 sound effects in 66 categories. M4A (AAC), stereo, 22 kbps, 22050 Hz.
+Total: 915 sound effects in 66 categories (839 weak, mono and duplicate effects were removed in v2.9, see removed_effects.txt). M4A (AAC), stereo, 22 kbps, 22050 Hz.
 Every file is 30 seconds or shorter.
 
 WHAT IS IN IT

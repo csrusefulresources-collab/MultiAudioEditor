@@ -16,9 +16,9 @@ fun EffectsScreen(vm: MainViewModel, onOpen: (Screen) -> Unit, onBack: () -> Uni
         val a = vm.selectedAudio
         Text(if (a == null) "No audio selected." else "Audio: ${a.name}")
         // all effects in alphabetical order
-        MenuBtn("Add Loop in Audio") { onOpen(Screen.LOOP) }
+        MenuBtn(if (vm.videoMode) "Add Loop in Video" else "Add Loop in Audio") { onOpen(Screen.LOOP) }
         MenuBtn("Add to Save Selection") { vm.addToSplit() }
-        MenuBtn("Audio Ducking") { if (vm.openMix()) onOpen(Screen.DUCKING) }
+        MenuBtn(if (vm.videoMode) "Video Ducking" else "Audio Ducking") { if (vm.openMix()) onOpen(Screen.DUCKING) }
         MenuBtn("Chorus") { onOpen(Screen.CHORUS) }
         if (vm.splitParts.isNotEmpty()) {
             MenuBtn("Clear All Save Selection Parts (${vm.splitParts.size} parts)") { vm.clearSplit() }
@@ -33,7 +33,7 @@ fun EffectsScreen(vm: MainViewModel, onOpen: (Screen) -> Unit, onBack: () -> Uni
         MenuBtn("Playback Speed") { onOpen(Screen.SPEED) }
         MenuBtn("Reverb") { onOpen(Screen.REVERB) }
         MenuBtn("Sensor") { onOpen(Screen.SENSOR) }
-        MenuBtn("Sound Effects") { onOpen(Screen.SOUND_FX) }
+        if (!vm.videoMode) MenuBtn("Sound Effects") { onOpen(Screen.SOUND_FX) }
         MenuBtn("3D Converter") { onOpen(Screen.STEREO) }
         MenuBtn("Telephonic Effect") { onOpen(Screen.TELEPHONE) }
         MenuBtn("Volume") { onOpen(Screen.VOLUME) }

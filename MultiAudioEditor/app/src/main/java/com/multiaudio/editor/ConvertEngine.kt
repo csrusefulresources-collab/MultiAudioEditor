@@ -93,6 +93,21 @@ object ConvertEngine {
     /** Video to Audio mode: the same browser lists videos instead of audios. */
     var videoMode by mutableStateOf(false)
 
+    /** Video Mode of the app: the converter works with videos. Without "Video to Audio" it is video to video. */
+    var appVideo by mutableStateOf(false)
+    /** "Video to Audio" checkbox (Video Mode): the output is an audio file. */
+    var toAudio by mutableStateOf(false)
+    val videoOut: Boolean get() = appVideo && !toAudio
+
+    var vFormat by mutableStateOf(com.multiaudio.editor.audio.VideoFormat.MP4_H264); private set
+    var vHeight by mutableStateOf(0); private set
+    var vFps by mutableStateOf(0); private set
+    var vBitrate by mutableStateOf(0); private set
+    fun updateVFormat(f: com.multiaudio.editor.audio.VideoFormat) { vFormat = f; prefs?.edit()?.putString("conv_vformat", f.name)?.apply() }
+    fun updateVHeight(h: Int) { vHeight = h; prefs?.edit()?.putInt("conv_vheight", h)?.apply() }
+    fun updateVFps(f: Int) { vFps = f; prefs?.edit()?.putInt("conv_vfps", f)?.apply() }
+    fun updateVBitrate(b: Int) { vBitrate = b; prefs?.edit()?.putInt("conv_vbitrate", b)?.apply() }
+
     fun isAudioName(name: String): Boolean {
         if (name.startsWith(".")) return false
         val e = name.substringAfterLast('.', "").lowercase()
@@ -148,6 +163,11 @@ object ConvertEngine {
         sampleRate = p.getInt(KEY_RATE, 44100)
         overwrite = p.getBoolean(KEY_OVERWRITE, false)
         convOnly = p.getBoolean(KEY_ONLY, false)
+        vFormat = runCatching { com.multiaudio.editor.audio.VideoFormat.valueOf(p.getString("conv_vformat", null) ?: "") }
+            .getOrDefault(com.multiaudio.editor.audio.VideoFormat.MP4_H264)
+        vHeight = p.getInt("conv_vheight", 0).let { if (it in com.multiaudio.editor.audio.VideoTranscoder.HEIGHTS) it else 0 }
+        vFps = p.getInt("conv_vfps", 0).let { if (it in com.multiaudio.editor.audio.VideoTranscoder.FPS) it else 0 }
+        vBitrate = p.getInt("conv_vbitrate", 0).let { if (it in com.multiaudio.editor.audio.VideoTranscoder.BITRATES) it else 0 }
         sampleRate = fitRate(sampleRate, format)
         bitrate = fitBitrate(bitrate, format, sampleRate)
     }
@@ -473,7 +493,7 @@ object ConvertEngine {
     @Volatile var onTick: (() -> Unit)? = null
     @Volatile var onFinished: ((String) -> Unit)? = null
 
-    private class Run(val list: List<ConvItem>, val format: ExportFormat, val rate: Int, val bitrate: Int, val overwrite: Boolean, val tree: String?, val only: Boolean)
+    private class Run(val list: List<ConvItem>, val format: ExportFormat, val rate: Int, val bitrate: Int, val overwrite: Boolean, val tree: String?, val only: Boolean, val video: com.multiaudio.editor.audio.VideoConvSettings? = null)
     @Volatile private var pendingRun: Run? = null
     val pending: Boolean get() = pendingRun != null
 
@@ -483,7 +503,7 @@ object ConvertEngine {
     fun check(ctx: Context): String? {
         init(ctx)
         if (running) return "A conversion is already running."
-        if (items.isEmpty()) return "Choose the audios first."
+        if (items.isEmpty()) return if (videoMode) "Choose the videos first." else "Choose the audios first."
         if (!hasAccess(ctx)) return "Allow access to all files first (press Choose)."
         return null
     }
@@ -492,7 +512,8 @@ object ConvertEngine {
     fun prepare(ctx: Context): String? {
         check(ctx)?.let { return it }
         val tree = prefs?.getString(KEY_DEFAULT_FOLDER, null)
-        pendingRun = Run(items.toList(), format, sampleRate, bitrate, overwrite, tree, convOnly)
+        pendingRun = Run(items.toList(), format, sampleRate, bitrate, overwrite, tree, convOnly,
+            if (videoOut) com.multiaudio.editor.audio.VideoConvSettings(vFormat, vHeight, vFps, vBitrate) else null)
         cancelled = false
         running = true
         total = items.size
@@ -524,8 +545,9 @@ object ConvertEngine {
     }
 
     /** Folder used when no Default Storage Location was chosen. */
-    fun fallbackDir(): File =
-        File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "Multi Audio Editor").also { it.mkdirs() }
+    fun fallbackDir(video: Boolean = false): File =
+        if (video) File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Multi Video Editor").also { it.mkdirs() }
+        else File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "Multi Audio Editor").also { it.mkdirs() }
 
     fun uniqueFile(dir: File, name: String): File {
         var f = File(dir, name)
@@ -604,6 +626,63 @@ object ConvertEngine {
         return (0 until rounds).map { r -> chunked.mapNotNull { it.getOrNull(r) }.flatten() }
     }
 
+    private fun openPfd(ctx: Context, uri: Uri): android.os.ParcelFileDescriptor =
+        if (uri.scheme == "file") android.os.ParcelFileDescriptor.open(
+            File(uri.path!!), android.os.ParcelFileDescriptor.MODE_READ_WRITE or android.os.ParcelFileDescriptor.MODE_CREATE or android.os.ParcelFileDescriptor.MODE_TRUNCATE
+        ) else ctx.contentResolver.openFileDescriptor(uri, "rw") ?: throw IOException("The output file could not be opened")
+
+    /** One video, converted and saved like an audio (overwrite / default folder / Movies/Multi Video Editor). */
+    private fun convertVideoItem(
+        ctx: Context, item: ConvItem, run: Run, src: File, srcUri: Uri, canOverwrite: Boolean,
+        isCancelled: () -> Boolean, onProg: (Float) -> Unit
+    ): OutFile {
+        val vs = run.video!!
+        val baseName = item.name.substringBeforeLast('.', item.name)
+        val outName = "$baseName.${vs.format.ext}"
+        fun write(target: Uri) {
+            openPfd(ctx, target).use { pfd ->
+                com.multiaudio.editor.audio.VideoTranscoder.transcode(ctx, srcUri, pfd, vs, isCancelled, onProg)
+            }
+        }
+        if (canOverwrite) {
+            val dir = src.parentFile ?: throw IOException("The folder of the video was not found")
+            val tmp = File(dir, ".$baseName.${vs.format.ext}.converting")
+            try {
+                write(Uri.fromFile(tmp))
+                val target = File(dir, outName)
+                if (target.exists() && !target.delete()) throw IOException("Could not replace $outName")
+                if (!tmp.renameTo(target)) { tmp.copyTo(target, overwrite = true); tmp.delete() }
+                if (src.exists() && src.absolutePath != target.absolutePath) src.delete()
+                MediaScannerConnection.scanFile(ctx, arrayOf(target.absolutePath, src.absolutePath), null, null)
+                return OutFile(outName, target.length(), Uri.fromFile(target).toString())
+            } finally {
+                runCatching { if (tmp.exists()) tmp.delete() }
+            }
+        }
+        if (run.tree != null) {
+            val treeUri = Uri.parse(run.tree)
+            val parent = DocumentsContract.buildDocumentUriUsingTree(treeUri, DocumentsContract.getTreeDocumentId(treeUri))
+            val doc = DocumentsContract.createDocument(ctx.contentResolver, parent, vs.format.mime, outName)
+                ?: throw IOException("Could not create the file in the default folder")
+            try {
+                write(doc)
+                return OutFile(outName, sizeOf(ctx, doc), doc.toString())
+            } catch (t: Throwable) {
+                runCatching { DocumentsContract.deleteDocument(ctx.contentResolver, doc) }
+                throw t
+            }
+        }
+        val target = uniqueFile(fallbackDir(true), outName)
+        try {
+            write(Uri.fromFile(target))
+            MediaScannerConnection.scanFile(ctx, arrayOf(target.absolutePath), null, null)
+            return OutFile(target.name, target.length(), Uri.fromFile(target).toString())
+        } catch (t: Throwable) {
+            runCatching { target.delete() }
+            throw t
+        }
+    }
+
     private fun runAll(ctx: Context, run: Run) {
         val t0 = System.nanoTime()
         val n = run.list.size
@@ -659,6 +738,16 @@ object ConvertEngine {
             try {
                 partial[item.path] = 0f
                 publish(false)
+                if (run.video != null) {
+                    // Video Mode, video to video
+                    outMap[item.path] = convertVideoItem(ctx, item, run, src, srcUri, canOverwrite, { cancelled }) { p ->
+                        partial[item.path] = p
+                        publish(false)
+                    }
+                    okCount.incrementAndGet()
+                    counted = true
+                    return
+                }
                 val uri = srcUri
                 val probe = AudioDecoder.probe(ctx, uri)
                 // "Use only for conversion": the sample rate of the audio itself (fitted to the format), bitrate 128 kbps
@@ -807,7 +896,7 @@ object ConvertEngine {
         main.post {
             convertedSources = doneSources
             outputs = outList
-            showResult = !cancelled && outList.isNotEmpty()
+            showResult = !cancelled && outList.isNotEmpty() && run.video == null
             finishedCount = if (cancelled) finishedCount else n
             failedCount = failedNow.size
             progress = if (cancelled) progress else 1f

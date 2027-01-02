@@ -147,16 +147,9 @@ fun HomeScreen(vm: MainViewModel, onOpen: (Screen) -> Unit) {
                                 "edit" -> HomeBtn(it, onMove = { moveFor = it.id }) { open(Screen.EDIT) }
                                 "effects" -> HomeBtn(it, onMove = { moveFor = it.id }) { open(Screen.EFFECTS) }
                                 "removesilence" -> HomeBtn(it, onMove = { moveFor = it.id }) { open(Screen.SILENCE_REMOVE) }
-                                "splitaudios" -> HomeBtn(it, onMove = { moveFor = it.id }) { open(Screen.SPLIT_AUDIOS) }
+                                "splitaudios" -> HomeBtn(it, label = if (vm.videoMode) "Split Videos" else null, onMove = { moveFor = it.id }) { open(Screen.SPLIT_AUDIOS) }
                                 "recorder" -> HomeBtn(it, onMove = { moveFor = it.id }) { onOpen(Screen.RECORDER) }
-                                "convert" -> HomeBtn(it, onMove = { moveFor = it.id }) {
-                                    // Video Mode: the converter lists videos and converts them to audio formats
-                                    if (vm.videoMode && !com.multiaudio.editor.ConvertEngine.videoMode) {
-                                        com.multiaudio.editor.ConvertEngine.videoMode = true
-                                        com.multiaudio.editor.ConvertEngine.clearAll()
-                                    }
-                                    onOpen(Screen.CONVERT)
-                                }
+                                "convert" -> HomeBtn(it, onMove = { moveFor = it.id }) { onOpen(Screen.CONVERT) }
                                 "merge" -> HomeBtn(it, onMove = { moveFor = it.id }) { onOpen(Screen.MERGE) }
                                 "videomode" -> HomeBtn(it, enabled = !busy, label = if (vm.videoMode) "Switch to Audio Mode" else null, onMove = { moveFor = it.id }) { vm.switchVideoMode(!vm.videoMode) }
                                 "slideshow" -> HomeBtn(it, enabled = !busy, onMove = { moveFor = it.id }) { onOpen(Screen.VIDEO_SLIDESHOW) }

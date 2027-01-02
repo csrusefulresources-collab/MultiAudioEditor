@@ -42,7 +42,7 @@ import kotlin.math.roundToInt
 /** Mix and Audio Ducking share one window: music list, start marker, volumes, loop, preview, apply. */
 @Composable
 fun MixScreen(vm: MainViewModel, ducking: Boolean, onBack: () -> Unit) {
-    ScreenScaffold(if (ducking) "Audio Ducking" else "Audio Video Mixer", vm, onBack) {
+    ScreenScaffold(if (ducking) (if (vm.videoMode) "Video Ducking" else "Audio Ducking") else "Audio Video Mixer", vm, onBack) {
         val audio = vm.selectedAudio
         if (audio == null) {
             Text("No audio selected.")

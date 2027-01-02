@@ -46,10 +46,11 @@ fun SplitAudiosScreen(vm: MainViewModel, onBack: () -> Unit) {
         }
     }
 
-    ScreenScaffold("Split Audios", vm, onBack) {
+    val vid = vm.videoMode
+    ScreenScaffold(if (vid) "Split Videos" else "Split Audios", vm, onBack) {
         val audio = vm.selectedAudio
         if (audio == null) {
-            Text("No audio is imported. Import an audio on the Home screen first, then open Split Audios.")
+            Text(if (vid) "No video is imported. Import a video on the Home screen first, then open Split Videos." else "No audio is imported. Import an audio on the Home screen first, then open Split Audios.")
             return@ScreenScaffold
         }
         Text(audio.name, style = MaterialTheme.typography.titleMedium)
@@ -119,7 +120,7 @@ fun SplitAudiosScreen(vm: MainViewModel, onBack: () -> Unit) {
             }
             Button(onClick = { saveIndex = -1; folderPicker.launch(null) }, modifier = Modifier.fillMaxWidth()) { Text("Save All Parts") }
             OutlinedButton(onClick = { vm.clearSplitResults() }, modifier = Modifier.fillMaxWidth()) { Text("Clear Result") }
-            Text("Files are saved as part_1, part_2, ... in the folder you choose, in the format set in Settings.", style = MaterialTheme.typography.bodySmall)
+            Text(if (vid) "Each part is saved as a video (part_1.mp4, part_2.mp4, ...) in the folder you choose, with its own picture and sound." else "Files are saved as part_1, part_2, ... in the folder you choose, in the format set in Settings.", style = MaterialTheme.typography.bodySmall)
         }
     }
 }

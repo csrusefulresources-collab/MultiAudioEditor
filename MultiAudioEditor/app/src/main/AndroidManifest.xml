@@ -31,35 +31,32 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask">
+            <!-- No Open with / Share filters: the app is started from its launcher icon only. -->
+        </activity>
+
+        <!-- The launcher name follows the mode: Audio Mode = Multi Audio Editor, Video Mode = Multi Video Editor -->
+        <activity-alias
+            android:name=".AudioLauncher"
+            android:targetActivity=".MainActivity"
+            android:label="Multi Audio Editor"
+            android:enabled="true"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Share / Send to / Open with: audio and video from WhatsApp and other apps -->
+        </activity-alias>
+        <activity-alias
+            android:name=".VideoLauncher"
+            android:targetActivity=".MainActivity"
+            android:label="Multi Video Editor"
+            android:enabled="false"
+            android:exported="true">
             <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="audio/*" />
-                <data android:mimeType="video/*" />
-                <data android:mimeType="application/ogg" />
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.SEND_MULTIPLE" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="audio/*" />
-                <data android:mimeType="video/*" />
-                <data android:mimeType="application/ogg" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="content" />
-                <data android:scheme="file" />
-                <data android:mimeType="audio/*" />
-                <data android:mimeType="video/*" />
-            </intent-filter>
-        </activity>
+        </activity-alias>
 
         <service
             android:name=".RecorderService"

@@ -173,7 +173,7 @@ fun ConvertScreen(vm: MainViewModel, onOpen: (Screen) -> Unit, onBack: () -> Uni
         // while converting, only the converting layout is shown
         if (running) {
             val many = ConvertEngine.total > 1
-            SectionTitle(if (many) "Converting audios" else "Converting audio")
+            SectionTitle(if (ConvertEngine.videoOut) (if (many) "Converting videos" else "Converting video") else if (many) "Converting audios" else "Converting audio")
             if (many) {
                 Text(
                     "${minOf(ConvertEngine.finishedCount + 1, ConvertEngine.total)} of ${ConvertEngine.total}",
@@ -197,8 +197,18 @@ fun ConvertScreen(vm: MainViewModel, onOpen: (Screen) -> Unit, onBack: () -> Uni
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) { Text("View Recent Files") }
         }
+        val videoOut = ConvertEngine.videoOut
+        val noun = if (videoOut) "video" else "audio"
         SectionTitle(if (ConvertEngine.videoMode) "Choose Your Videos" else "Choose Your Audios")
-        Row(
+        if (ConvertEngine.appVideo) {
+            // Video Mode: unticked = video to video, ticked = the sound of the videos is saved as audio
+            CheckRow("Video to Audio", ConvertEngine.toAudio) { if (!running) ConvertEngine.toAudio = it }
+            Text(
+                if (ConvertEngine.toAudio) "The videos are converted to audio files."
+                else "The videos are converted to videos: choose the video format, resolution and frame rate below.",
+                style = MaterialTheme.typography.bodySmall
+            )
+        } else Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 .toggleable(
@@ -216,10 +226,10 @@ fun ConvertScreen(vm: MainViewModel, onOpen: (Screen) -> Unit, onBack: () -> Uni
         ) { Text("Choose") }
 
         if (items.isEmpty()) {
-            Text("No audios chosen yet.")
+            Text(if (ConvertEngine.videoMode) "No videos chosen yet." else "No audios chosen yet.")
         } else {
             Text(
-                "${items.size} audios selected, ${formatSize(ConvertEngine.totalBytes)}",
+                "${items.size} ${if (ConvertEngine.videoMode) "videos" else "audios"} selected, ${formatSize(ConvertEngine.totalBytes)}",
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )
@@ -231,6 +241,33 @@ fun ConvertScreen(vm: MainViewModel, onOpen: (Screen) -> Unit, onBack: () -> Uni
 
         HorizontalDivider()
 
+        if (videoOut) {
+            val vfs = com.multiaudio.editor.audio.VideoTranscoder.availableFormats()
+            SimpleCombo(
+                "Choose Video Format", vfs.map { it.label }, vfs.indexOf(ConvertEngine.vFormat).coerceAtLeast(0),
+                { if (!running) ConvertEngine.updateVFormat(vfs[it]) }, Modifier.fillMaxWidth()
+            )
+            val hs = com.multiaudio.editor.audio.VideoTranscoder.HEIGHTS
+            SimpleCombo(
+                "Choose Resolution", hs.map { com.multiaudio.editor.audio.VideoTranscoder.heightLabel(it) }, hs.indexOf(ConvertEngine.vHeight).coerceAtLeast(0),
+                { if (!running) ConvertEngine.updateVHeight(hs[it]) }, Modifier.fillMaxWidth()
+            )
+            val fs = com.multiaudio.editor.audio.VideoTranscoder.FPS
+            SimpleCombo(
+                "Choose Frame Rate", fs.map { com.multiaudio.editor.audio.VideoTranscoder.fpsLabel(it) }, fs.indexOf(ConvertEngine.vFps).coerceAtLeast(0),
+                { if (!running) ConvertEngine.updateVFps(fs[it]) }, Modifier.fillMaxWidth()
+            )
+            val bs = com.multiaudio.editor.audio.VideoTranscoder.BITRATES
+            SimpleCombo(
+                "Choose Video Bitrate", bs.map { com.multiaudio.editor.audio.VideoTranscoder.bitrateLabel(it) }, bs.indexOf(ConvertEngine.vBitrate).coerceAtLeast(0),
+                { if (!running) ConvertEngine.updateVBitrate(bs[it]) }, Modifier.fillMaxWidth()
+            )
+            Text(
+                "The resolution is the short side of the picture (it is never enlarged). The sound is kept as it is. " +
+                    "The video is converted by the processor, so long or HD videos take time.",
+                style = MaterialTheme.typography.bodySmall
+            )
+        } else {
         val formats = ExportFormat.values()
         SimpleCombo(
             "Choose Format", formats.map { it.label }, ConvertEngine.format.ordinal,
@@ -266,15 +303,16 @@ fun ConvertScreen(vm: MainViewModel, onOpen: (Screen) -> Unit, onBack: () -> Uni
         if (f == ExportFormat.OGG || f == ExportFormat.OPUS) {
             Text("OGG and Opus are saved as Opus audio and need Android 10 or newer.", style = MaterialTheme.typography.bodySmall)
         }
+        }
 
         CheckRow("Overwrite All Files and Folders", ConvertEngine.overwrite) { if (!running) ConvertEngine.updateOverwrite(it) }
         Text(
             if (ConvertEngine.overwrite)
-                "Each converted audio is saved in its own folder and replaces the original audio."
+                "Each converted $noun is saved in its own folder and replaces the original $noun."
             else if (vm.defaultFolderUri != null)
-                "Converted audios are saved in the Default Storage Location of Settings (${vm.defaultFolderName})."
+                "Converted ${noun}s are saved in the Default Storage Location of Settings (${vm.defaultFolderName})."
             else
-                "Converted audios are saved in Music/Multi Audio Editor.",
+                if (videoOut) "Converted videos are saved in Movies/Multi Video Editor." else "Converted audios are saved in Music/Multi Audio Editor.",
             style = MaterialTheme.typography.bodySmall
         )
 
@@ -286,7 +324,7 @@ fun ConvertScreen(vm: MainViewModel, onOpen: (Screen) -> Unit, onBack: () -> Uni
         ) { Text("Convert") }
 
         if (running) {
-            val title = "Converted Audios: ${ConvertEngine.finishedCount} of ${ConvertEngine.total}" +
+            val title = (if (videoOut) "Converted Videos: " else "Converted Audios: ") + "${ConvertEngine.finishedCount} of ${ConvertEngine.total}" +
                 if (ConvertEngine.batchTotal > 1) " (batch ${ConvertEngine.batchNo} of ${ConvertEngine.batchTotal})" else ""
             ProgressCard(title, ConvertEngine.progress)
             if (ConvertEngine.activeNames.isNotEmpty()) {

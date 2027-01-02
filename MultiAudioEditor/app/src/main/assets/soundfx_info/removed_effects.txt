@@ -1,0 +1,842 @@
+Effects removed in v2.9 to make the app smaller (nothing new was added).
+Reasons: not real stereo (mono / identical left-right), weak quality (clipping, very quiet, noisy, too short), the same effect twice, or the lowest quality score when a category still had to be reduced.
+
+Ambience/Forest_Ambience.m4a: not real stereo
+Ambience/Leaves_Rustling_Walk.m4a: not real stereo
+Ambience/background-noise-01.m4a: same effect twice
+Ambience/birds-in-forest-01.m4a: weak quality
+Ambience/city-ambiance-01.m4a: not real stereo
+Ambience/classroom-ambiance-01.m4a: not real stereo
+Ambience/jungle-ambience-01.m4a: not real stereo
+Ambience/night-crickets-01.m4a: weak quality, not real stereo
+Ambience/rainforest-01.m4a: same effect twice, weak quality
+Ambience/snowing-01.m4a: weak quality
+Animals_Big_Cats_and_Bears/Tiger_Roar.m4a: not real stereo
+Animals_Big_Cats_and_Bears/bear-and-ber-cubs-01.m4a: not real stereo
+Animals_Big_Cats_and_Bears/growling-lion-01.m4a: not real stereo
+Animals_Big_Cats_and_Bears/lion-growling-01.m4a: not real stereo
+Animals_Big_Cats_and_Bears/lion-roar-01.m4a: same effect twice
+Animals_Big_Cats_and_Bears/lion-roar-02.m4a: same effect twice
+Animals_Big_Cats_and_Bears/roaring-lion-01.m4a: lowest quality score
+Animals_Big_Cats_and_Bears/tiger-growling-01.m4a: not real stereo
+Animals_Cats/333916__lextrack__cat-meowing.m4a: same effect twice, not real stereo
+Animals_Cats/6-cat-meows-01.m4a: lowest quality score
+Animals_Cats/Cat_Meow.m4a: same effect twice, not real stereo
+Animals_Cats/Cat_Meowing.m4a: lowest quality score
+Animals_Cats/Cat_Purring.m4a: same effect twice, not real stereo
+Animals_Cats/cat-meow-02.m4a: same effect twice, not real stereo
+Animals_Cats/cat-meow-2-01.m4a: lowest quality score
+Animals_Cats/cat-meowing-01.m4a: same effect twice
+Animals_Cats/cat-purring-01.m4a: same effect twice
+Animals_Cats/cat-scream-01.m4a: not real stereo
+Animals_Dogs/Dog_Bark_Single.m4a: not real stereo
+Animals_Dogs/Dog_Barking_Close.m4a: weak quality
+Animals_Dogs/Dog_Barking_Rottweiler.m4a: weak quality, not real stereo
+Animals_Dogs/Small_Dog_Barking.m4a: weak quality, not real stereo
+Animals_Dogs/angry-dog-01.m4a: not real stereo
+Animals_Dogs/devil-dog-crazy-01.m4a: not real stereo
+Animals_Dogs/dog-bite-01.m4a: not real stereo
+Animals_Dogs/dog-growl-01.m4a: same effect twice
+Animals_Dogs/dog-whistle-01.m4a: weak quality, not real stereo
+Animals_Dogs/large-angry-dog-01.m4a: not real stereo
+Animals_Farm/353252__jofae__chicken-cackling.m4a: not real stereo
+Animals_Farm/Chicken_Clucking.m4a: same effect twice, weak quality, not real stereo
+Animals_Farm/Cow_Moo.m4a: same effect twice, not real stereo
+Animals_Farm/Rooster_Crow.m4a: same effect twice, not real stereo
+Animals_Farm/Rooster_Crow_2.m4a: same effect twice
+Animals_Farm/Sheep_Bleating.m4a: same effect twice, not real stereo
+Animals_Farm/cow-01.m4a: same effect twice, not real stereo
+Animals_Farm/goat-bah-01.m4a: not real stereo
+Animals_Farm/pig-oink-01.m4a: not real stereo
+Animals_Farm/turkey-gobble-01.m4a: same effect twice, not real stereo
+Animals_Wild/Frog_Croaking.m4a: same effect twice, weak quality, not real stereo
+Animals_Wild/Frogs_Pond.m4a: weak quality, not real stereo
+Animals_Wild/Rat_Squeak.m4a: same effect twice, not real stereo
+Animals_Wild/Snake_Hiss.m4a: not real stereo
+Animals_Wild/Wolf_Howl_2.m4a: same effect twice, not real stereo
+Animals_Wild/elk-bellowing-in-forest-01.m4a: not real stereo
+Animals_Wild/frog-croaking-02.m4a: same effect twice, not real stereo
+Animals_Wild/frogs-01.m4a: not real stereo
+Animals_Wild/snake-hiss-01.m4a: same effect twice, weak quality, not real stereo
+Animals_Wild/tiny-frog-01.m4a: weak quality, not real stereo
+Applause_and_Cheers/1-person-cheering-01.m4a: not real stereo
+Applause_and_Cheers/5-sec-crowd-cheer-01.m4a: lowest quality score
+Applause_and_Cheers/Applause.m4a: lowest quality score
+Applause_and_Cheers/Cheer_Crowd.m4a: lowest quality score
+Applause_and_Cheers/applause-01.m4a: same effect twice
+Applause_and_Cheers/applause-02.m4a: same effect twice, not real stereo
+Applause_and_Cheers/crowd-cheer-chere-01.m4a: not real stereo
+Applause_and_Cheers/fake-applause-01.m4a: weak quality
+Applause_and_Cheers/kids-cheerleading-01.m4a: lowest quality score
+Applause_and_Cheers/ovation-01.m4a: not real stereo
+Beeps_and_Notifications/407258__saya13__ding-idea.m4a: weak quality, not real stereo
+Beeps_and_Notifications/500-hz-tone-01.m4a: weak quality, not real stereo
+Beeps_and_Notifications/708605__marevnik__ui_pop_up.m4a: weak quality, not real stereo
+Beeps_and_Notifications/98269__pj123pj__old-cell-mobile-phone-text-sms-message-sound.m4a: weak quality
+Beeps_and_Notifications/ai-reply-01.m4a: weak quality
+Beeps_and_Notifications/answering-machine-beep-01.m4a: weak quality, not real stereo
+Beeps_and_Notifications/beep-02.m4a: weak quality
+Beeps_and_Notifications/beep-03.m4a: same effect twice, not real stereo
+Beeps_and_Notifications/beep-ping-01.m4a: not real stereo
+Beeps_and_Notifications/beep-tone-01.m4a: not real stereo
+Beeps_and_Notifications/beep-tone-02.m4a: same effect twice, weak quality, not real stereo
+Beeps_and_Notifications/beep-tone-03.m4a: same effect twice, weak quality, not real stereo
+Beeps_and_Notifications/bleep-01.m4a: weak quality, not real stereo
+Beeps_and_Notifications/buzz-01.m4a: not real stereo
+Beeps_and_Notifications/buzz-fade-in-01.m4a: not real stereo
+Beeps_and_Notifications/buzz-fade-out-01.m4a: not real stereo
+Beeps_and_Notifications/censor-beep-01.m4a: not real stereo
+Beeps_and_Notifications/censored-beep-01.m4a: not real stereo
+Beeps_and_Notifications/checkout-scanner-beep-01.m4a: weak quality, not real stereo
+Beeps_and_Notifications/computer-error-alert-01.m4a: not real stereo
+Beeps_and_Notifications/fire-pager-01.m4a: weak quality, not real stereo
+Beeps_and_Notifications/morse-code-01.m4a: not real stereo
+Beeps_and_Notifications/music-censor-01.m4a: not real stereo
+Beeps_and_Notifications/notification-pack-02.m4a: same effect twice
+Beeps_and_Notifications/notification-pack-03.m4a: same effect twice
+Beeps_and_Notifications/notification-pack-04.m4a: same effect twice
+Beeps_and_Notifications/notification-synth-01.m4a: same effect twice, not real stereo
+Beeps_and_Notifications/notification-synth-02.m4a: same effect twice
+Beeps_and_Notifications/notification-synth-03.m4a: same effect twice
+Beeps_and_Notifications/notification-synth-04.m4a: same effect twice
+Beeps_and_Notifications/notification-synth-05.m4a: same effect twice, not real stereo
+Beeps_and_Notifications/notification-synth-06.m4a: same effect twice, not real stereo
+Beeps_and_Notifications/notification-synth-07.m4a: same effect twice
+Beeps_and_Notifications/notification-synth-08.m4a: same effect twice
+Beeps_and_Notifications/notification-synth-09.m4a: same effect twice, not real stereo
+Beeps_and_Notifications/notification-synth-10.m4a: same effect twice, not real stereo
+Beeps_and_Notifications/notification-synth-11.m4a: same effect twice
+Beeps_and_Notifications/notification-synth-12.m4a: same effect twice, not real stereo
+Beeps_and_Notifications/notification-synth-13.m4a: same effect twice, weak quality, not real stereo
+Beeps_and_Notifications/notification-synth-14.m4a: same effect twice
+Beeps_and_Notifications/notification-synth-15.m4a: same effect twice, not real stereo
+Beeps_and_Notifications/notification-synth-16.m4a: same effect twice, weak quality, not real stereo
+Beeps_and_Notifications/notification-synth-17.m4a: same effect twice
+Beeps_and_Notifications/notification-synth-18.m4a: same effect twice, not real stereo
+Beeps_and_Notifications/notification-synth-19.m4a: same effect twice
+Beeps_and_Notifications/notification-synth-20.m4a: same effect twice
+Beeps_and_Notifications/notification-synth-21.m4a: same effect twice
+Beeps_and_Notifications/pager-beeps-01.m4a: not real stereo
+Beeps_and_Notifications/plectron-tones-01.m4a: not real stereo
+Beeps_and_Notifications/strange-beeping-01.m4a: weak quality, not real stereo
+Bells_and_Chimes/571513__legitcheese__soft-notifications-bell-ding-dong.m4a: weak quality
+Bells_and_Chimes/621784__everythingsounds__twinkle-chimes.m4a: weak quality
+Bells_and_Chimes/685111__tonmayster__desk-bell-center.m4a: weak quality
+Bells_and_Chimes/Bicycle_Bell_2.m4a: same effect twice, weak quality
+Bells_and_Chimes/butler-bell-01.m4a: weak quality, not real stereo
+Bells_and_Chimes/school-bell-01.m4a: same effect twice, weak quality, not real stereo
+Bells_and_Chimes/service-bell-help-01.m4a: weak quality, not real stereo
+Bells_and_Chimes/ship-bell-01.m4a: not real stereo
+Bells_and_Chimes/sleigh-bells-ringing-01.m4a: weak quality
+Bells_and_Chimes/zen-temple-bell-01.m4a: not real stereo
+Birds_Calls_and_Wings/Chick_Chirping.m4a: weak quality, not real stereo
+Birds_Calls_and_Wings/blackbird-bird-call-01.m4a: not real stereo
+Birds_Calls_and_Wings/common-poorwill-01.m4a: weak quality, not real stereo
+Birds_Calls_and_Wings/great-goldfinch-song-01.m4a: not real stereo
+Birds_Calls_and_Wings/hermit-thrush-01.m4a: weak quality, not real stereo
+Birds_Calls_and_Wings/hummingbird-01.m4a: weak quality, not real stereo
+Birds_Calls_and_Wings/koel-call-01.m4a: same effect twice, weak quality
+Birds_Calls_and_Wings/koel-call-03.m4a: same effect twice, weak quality
+Birds_Calls_and_Wings/koel-call-04.m4a: same effect twice, weak quality
+Birds_Calls_and_Wings/peacock-bird-01.m4a: weak quality, not real stereo
+Birds_of_Prey_and_Owls/571273__princeofworms__hawkeagle-cry-distant.m4a: weak quality
+Birds_of_Prey_and_Owls/Bald_Eagle.m4a: not real stereo
+Birds_of_Prey_and_Owls/Eagle_Cry.m4a: not real stereo
+Birds_of_Prey_and_Owls/Owl_Hoot.m4a: not real stereo
+Birds_of_Prey_and_Owls/bald-eagle-01.m4a: same effect twice, not real stereo
+Birds_of_Prey_and_Owls/barred-owl-call-01.m4a: not real stereo
+Birds_of_Prey_and_Owls/eaglet-bird-01.m4a: not real stereo
+Birds_of_Prey_and_Owls/falcon-01.m4a: not real stereo
+Birds_of_Prey_and_Owls/hawk-call-2x-01.m4a: not real stereo
+Birds_of_Prey_and_Owls/screaming-hawk-01.m4a: not real stereo
+Bubbles_Pops_Balloons/blop-01.m4a: weak quality, not real stereo
+Bubbles_Pops_Balloons/blow-up-balloon-01.m4a: not real stereo
+Bubbles_Pops_Balloons/bubble-gum-pop-01.m4a: weak quality, not real stereo
+Bubbles_Pops_Balloons/bubbling-01.m4a: same effect twice, not real stereo
+Bubbles_Pops_Balloons/fizzing-01.m4a: weak quality
+Bubbles_Pops_Balloons/fizzle-01.m4a: weak quality
+Bubbles_Pops_Balloons/gum-bubble-pop-01.m4a: not real stereo
+Bubbles_Pops_Balloons/large-bubble-01.m4a: not real stereo
+Bubbles_Pops_Balloons/plop-01.m4a: weak quality, not real stereo
+Bubbles_Pops_Balloons/ready-to-burst-01.m4a: lowest quality score
+Camera/Camera_Shutter.m4a: same effect twice, not real stereo
+Camera/camera-flashing-01.m4a: weak quality
+Camera/camera-shutter-01.m4a: same effect twice, not real stereo
+Camera/camera-shutter-02.m4a: same effect twice, weak quality
+Camera/camera-shutter-click-01.m4a: weak quality
+Cars_and_Engines/Car_Door_Close_Engine.m4a: not real stereo
+Cars_and_Engines/Car_Engine_Old_Start_Stop.m4a: not real stereo
+Cars_and_Engines/Car_Engine_Start_Run_Stop.m4a: not real stereo
+Cars_and_Engines/Car_Horn_Traffic.m4a: not real stereo
+Cars_and_Engines/Tire_Screech.m4a: not real stereo
+Cars_and_Engines/Tire_Squeal.m4a: not real stereo
+Cars_and_Engines/nitrous-oxide-01.m4a: not real stereo
+Cars_and_Engines/snow-mobile-01.m4a: not real stereo
+Cars_and_Engines/taxi-ride-01.m4a: weak quality
+Cars_and_Engines/tires-squealing-01.m4a: not real stereo
+Cartoon_and_Comedy/Air_Horn_Hype.m4a: not real stereo
+Cartoon_and_Comedy/Bell_Ding.m4a: weak quality
+Cartoon_and_Comedy/Laugh_Track.m4a: same effect twice, not real stereo
+Cartoon_and_Comedy/Record_Scratch.m4a: same effect twice
+Cartoon_and_Comedy/banana-peel-slip-zip-01.m4a: not real stereo
+Cartoon_and_Comedy/cartoon-01.m4a: same effect twice, not real stereo
+Cartoon_and_Comedy/cartoon-02.m4a: same effect twice, not real stereo
+Cartoon_and_Comedy/cartoon-03.m4a: same effect twice, weak quality, not real stereo
+Cartoon_and_Comedy/cartoon-04.m4a: same effect twice
+Cartoon_and_Comedy/spin-jump-01.m4a: weak quality, not real stereo
+Casino_and_Money/cash-register-01.m4a: not real stereo
+Casino_and_Money/cha-ching-register-01.m4a: not real stereo
+Casino_and_Money/coin-drop-01.m4a: not real stereo
+Casino_and_Money/game-show-wheel-spin-01.m4a: weak quality
+Casino_and_Money/roll-dice-2-01.m4a: weak quality
+Casino_and_Money/shake-dice-01.m4a: weak quality
+Clicks_and_Buttons/button-click-01.m4a: not real stereo
+Clicks_and_Buttons/button-press-01.m4a: not real stereo
+Clicks_and_Buttons/button-press-2-01.m4a: not real stereo
+Clicks_and_Buttons/button-press-3-01.m4a: weak quality, not real stereo
+Clicks_and_Buttons/button-press-4-01.m4a: not real stereo
+Clicks_and_Buttons/button-press-5-01.m4a: not real stereo
+Clicks_and_Buttons/click2-01.m4a: weak quality
+Clicks_and_Buttons/pen-clicks-01.m4a: weak quality, not real stereo
+Clicks_and_Buttons/pin-dropping-01.m4a: weak quality
+Clicks_and_Buttons/tiny-button-push-01.m4a: weak quality, not real stereo
+Clocks_and_Timers/Alarm_Clock_Analog.m4a: not real stereo
+Clocks_and_Timers/Alarm_Clock_Short.m4a: not real stereo
+Clocks_and_Timers/analog-watch-alarm-01.m4a: weak quality
+Clocks_and_Timers/annoying-alarm-clock-01.m4a: not real stereo
+Clocks_and_Timers/cuckoo-clock-01.m4a: not real stereo
+Clocks_and_Timers/metronome-01.m4a: weak quality, not real stereo
+Clocks_and_Timers/tick-02.m4a: same effect twice, weak quality, not real stereo
+Clocks_and_Timers/ticking-clock-01.m4a: not real stereo
+Clocks_and_Timers/time-bomb-01.m4a: weak quality, not real stereo
+Clocks_and_Timers/time-bomb-short-01.m4a: not real stereo
+Crowd/Crowd_Ambience.m4a: lowest quality score
+Crowd/boxing-arena-sound-01.m4a: not real stereo
+Crowd/crowd-at-carnival-01.m4a: lowest quality score
+Crowd/crowd-boo-and-heckles-01.m4a: lowest quality score
+Crowd/football-crowd-01.m4a: not real stereo
+Crowd/huge-crowd-01.m4a: lowest quality score
+Crowd/huge-crowd-3-01.m4a: same effect twice
+Crowd/huge-crowd-3-02.m4a: lowest quality score
+Crowd/restaurant-crowd-01.m4a: lowest quality score
+Crowd/sports-crowd-01.m4a: not real stereo
+Crying_and_Screams/Baby_Cry_Angry.m4a: not real stereo
+Crying_and_Screams/Baby_Crying.m4a: same effect twice, not real stereo
+Crying_and_Screams/Man_Scream.m4a: not real stereo
+Crying_and_Screams/Woman_Crying.m4a: same effect twice, weak quality, not real stereo
+Crying_and_Screams/Woman_Crying_Sob.m4a: weak quality, not real stereo
+Crying_and_Screams/baby-crying-01.m4a: same effect twice, not real stereo
+Crying_and_Screams/baby-crying-02.m4a: same effect twice, not real stereo
+Crying_and_Screams/woman-crying-01.m4a: same effect twice, weak quality
+Crying_and_Screams/woman-crying-02.m4a: same effect twice
+Crying_and_Screams/woman-scream-01.m4a: same effect twice
+Doors_and_Locks/268500__wjtaylor__door_knock.m4a: not real stereo
+Doors_and_Locks/Car_Keys_Jingling.m4a: weak quality, not real stereo
+Doors_and_Locks/Door_Barged_Open.m4a: not real stereo
+Doors_and_Locks/Door_Creak.m4a: not real stereo
+Doors_and_Locks/Door_Locked.m4a: not real stereo
+Doors_and_Locks/Door_Slam.m4a: not real stereo
+Doors_and_Locks/Door_Slam_2.m4a: same effect twice, not real stereo
+Doors_and_Locks/Keys_Jingling.m4a: weak quality
+Doors_and_Locks/jingle-sound-of-keys-01.m4a: weak quality
+Doors_and_Locks/sqeaking-door-01.m4a: not real stereo
+Eating_and_Drinking/Drinking_Bottle.m4a: weak quality, not real stereo
+Eating_and_Drinking/Eating_Crunchy.m4a: weak quality
+Eating_and_Drinking/Swallowing_Water.m4a: lowest quality score
+Eating_and_Drinking/apple-bite-01.m4a: not real stereo
+Eating_and_Drinking/biting-apple-01.m4a: weak quality
+Eating_and_Drinking/eat-chips-01.m4a: weak quality
+Eating_and_Drinking/eating-01.m4a: lowest quality score
+Eating_and_Drinking/eating-chips-01.m4a: weak quality
+Eating_and_Drinking/open-soda-can-01.m4a: weak quality
+Eating_and_Drinking/pouring-bowl-cereal-01.m4a: not real stereo
+Explosions/Bomb_Whistle_Long.m4a: not real stereo
+Explosions/Explosion_Blast.m4a: not real stereo
+Explosions/anti-aircraft-gun-01.m4a: not real stereo
+Explosions/atomic-bomb-01.m4a: not real stereo
+Explosions/bomb-01.m4a: not real stereo
+Explosions/bomb-dropping-01.m4a: not real stereo
+Explosions/cannon-01.m4a: not real stereo
+Explosions/depth-charge-2-01.m4a: weak quality, not real stereo
+Explosions/sonic-boom-massive-01.m4a: not real stereo
+Explosions/torpedo-impact-01.m4a: not real stereo
+Fire/Match_Strike.m4a: weak quality, not real stereo
+Fire/Match_Strike_Cigarette.m4a: not real stereo
+Fire/fire-burning-01.m4a: not real stereo
+Fire/fireplace-01.m4a: weak quality, not real stereo
+Fire/house-on-fire-01.m4a: not real stereo
+Fire/large-fireball-01.m4a: not real stereo
+Fire/lighting-match-01.m4a: not real stereo
+Fire/small-fireball-01.m4a: not real stereo
+Fire/striking-match-01.m4a: not real stereo
+Fire/zippo-lighter-click-01.m4a: weak quality
+Footsteps/554592__dragonmin__walk_indoor_barefoot.m4a: weak quality, not real stereo
+Footsteps/cowboy-with-spurs-01.m4a: weak quality, not real stereo
+Footsteps/footsteps-heels-concrete-01.m4a: weak quality, not real stereo
+Footsteps/footsteps-heels-concrete-02.m4a: same effect twice, weak quality, not real stereo
+Footsteps/footsteps-heels-confident-01.m4a: weak quality, not real stereo
+Footsteps/footsteps-heels-walk-01.m4a: weak quality, not real stereo
+Footsteps/footsteps-heels-walk-02.m4a: same effect twice, weak quality, not real stereo
+Footsteps/footsteps-shoes-variations-01.m4a: same effect twice, weak quality, not real stereo
+Footsteps/footsteps-walking-hd-01.m4a: weak quality, not real stereo
+Footsteps/walking-on-gravel-01.m4a: not real stereo
+Game_and_UI_Sounds/button-press-music-01.m4a: weak quality, not real stereo
+Game_and_UI_Sounds/computer-error-01.m4a: same effect twice, not real stereo
+Game_and_UI_Sounds/computer-error-03.m4a: same effect twice, weak quality
+Game_and_UI_Sounds/correct-tone-01.m4a: weak quality
+Game_and_UI_Sounds/game-lose-01.m4a: not real stereo
+Game_and_UI_Sounds/game-lose-02.m4a: same effect twice, not real stereo
+Game_and_UI_Sounds/game-lose-03.m4a: same effect twice, weak quality, not real stereo
+Game_and_UI_Sounds/im-reply-computer-01.m4a: weak quality
+Game_and_UI_Sounds/mario-jumping-01.m4a: not real stereo
+Game_and_UI_Sounds/metroid-door-01.m4a: not real stereo
+Glass/Glass_Breaking.m4a: same effect twice, weak quality
+Glass/crystal-glass-01.m4a: lowest quality score
+Glass/glass-cookie-jar-01.m4a: lowest quality score
+Glass/mirror-breaking-01.m4a: lowest quality score
+Glass/mirror-shattering-01.m4a: lowest quality score
+Glass/plate-shatter-break-01.m4a: weak quality
+Guns_Automatic_and_Bursts/50-cal-machine-gun-01.m4a: not real stereo
+Guns_Automatic_and_Bursts/50-caliber-machine-gun-01.m4a: not real stereo
+Guns_Automatic_and_Bursts/Gunshots_Multiple.m4a: not real stereo
+Guns_Automatic_and_Bursts/Machine_Gun_Triple_Shot.m4a: weak quality
+Guns_Automatic_and_Bursts/glock-18-full-auto-01.m4a: not real stereo
+Guns_Automatic_and_Bursts/heavy-machine-gun-fire-01.m4a: not real stereo
+Guns_Automatic_and_Bursts/m1-garand-gunfire-01.m4a: not real stereo
+Guns_Automatic_and_Bursts/machine-gun-01.m4a: same effect twice, not real stereo
+Guns_Automatic_and_Bursts/p90-gun-fire-01.m4a: not real stereo
+Guns_Automatic_and_Bursts/p90-machine-gun-fire-01.m4a: not real stereo
+Guns_Reload_and_Cocking/164930__shawnyboy__pistol-gun-cock.m4a: weak quality, not real stereo
+Guns_Reload_and_Cocking/171614__pjkasinski3__mag-reload-1.m4a: weak quality, not real stereo
+Guns_Reload_and_Cocking/171620__pjkasinski3__mag-droptable.m4a: weak quality, not real stereo
+Guns_Reload_and_Cocking/9mm-clip-load-01.m4a: weak quality
+Guns_Reload_and_Cocking/Gun_Cocking.m4a: weak quality, not real stereo
+Guns_Reload_and_Cocking/dry-fire-gun-01.m4a: weak quality
+Guns_Reload_and_Cocking/mossberg-500-pump-shotgun-01.m4a: not real stereo
+Guns_Reload_and_Cocking/police-357-magnum-loading-01.m4a: weak quality
+Guns_Reload_and_Cocking/shell-falling-01.m4a: weak quality, not real stereo
+Guns_Reload_and_Cocking/shotgun-reload-spas-12-01.m4a: not real stereo
+Guns_Single_Shots/38-caliber-gun-shot-5x-01.m4a: not real stereo
+Guns_Single_Shots/9mm-glock-17-01.m4a: not real stereo
+Guns_Single_Shots/barreta-m9-01.m4a: not real stereo
+Guns_Single_Shots/gun-fire-01.m4a: not real stereo
+Guns_Single_Shots/gun-silencer-01.m4a: not real stereo
+Guns_Single_Shots/m1-garand-single-01.m4a: not real stereo
+Guns_Single_Shots/musket-fire-01.m4a: not real stereo
+Guns_Single_Shots/shotgun-old-school-01.m4a: not real stereo
+Guns_Single_Shots/silencer-01.m4a: not real stereo
+Guns_Single_Shots/silencer-02.m4a: same effect twice, not real stereo
+Horns/air-horn-01.m4a: lowest quality score
+Horns/dixie-horn-01.m4a: lowest quality score
+Horns/fire-truck-horn-01.m4a: lowest quality score
+Horns/fog-horn-01.m4a: not real stereo
+Horns/foghorn-barge-01.m4a: lowest quality score
+Horns/horn-honk-02.m4a: same effect twice
+Horns/party-horn-01.m4a: not real stereo
+Horror_and_Suspense/Horror_Ambience.m4a: lowest quality score
+Horror_and_Suspense/Witch_Laugh_2.m4a: not real stereo
+Horror_and_Suspense/climactic-suspense-01.m4a: lowest quality score
+Horror_and_Suspense/creaking-door-spooky-01.m4a: not real stereo
+Horror_and_Suspense/dark-cavern-soundscape-01.m4a: lowest quality score
+Horror_and_Suspense/dying-soul-01.m4a: not real stereo
+Horror_and_Suspense/rigid-dark-pulse-01.m4a: not real stereo
+Horror_and_Suspense/scary-chainsaw-01.m4a: not real stereo
+Horror_and_Suspense/suspense-01.m4a: weak quality
+Horror_and_Suspense/suspense-sting-01.m4a: lowest quality score
+Human_Body/Breathing_Heavy.m4a: lowest quality score
+Human_Body/Breathing_Worried.m4a: lowest quality score
+Human_Body/Gasp_Crowd.m4a: lowest quality score
+Human_Body/Gasp_Small_Group.m4a: not real stereo
+Human_Body/Heartbeat.m4a: same effect twice, not real stereo
+Human_Body/Man_Cough.m4a: not real stereo
+Human_Body/Man_Cough_Sick.m4a: not real stereo
+Human_Body/Sneeze_1.m4a: same effect twice, not real stereo
+Human_Body/Sneeze_Single.m4a: lowest quality score
+Human_Body/Snoring.m4a: lowest quality score
+Human_Body/Snoring_2.m4a: same effect twice
+Human_Body/Woman_Humming.m4a: not real stereo
+Human_Body/Woman_Humming_2.m4a: same effect twice, weak quality, not real stereo
+Human_Body/astronaut-breathing-01.m4a: lowest quality score
+Human_Body/baby-heartbeat-01.m4a: not real stereo
+Human_Body/baby-sneeze-01.m4a: lowest quality score
+Human_Body/blowing-a-raspberry-01.m4a: lowest quality score
+Human_Body/blowing-nose-01.m4a: lowest quality score
+Human_Body/breathing-01.m4a: lowest quality score
+Human_Body/breathing-weird-01.m4a: lowest quality score
+Human_Body/clear-throat-01.m4a: lowest quality score
+Human_Body/clearing-throat-male-01.m4a: lowest quality score
+Human_Body/cough-01.m4a: lowest quality score
+Human_Body/cough-3x-01.m4a: weak quality
+Human_Body/coughing-01.m4a: lowest quality score
+Human_Body/dry-cough-01.m4a: lowest quality score
+Human_Body/exhale-01.m4a: lowest quality score
+Human_Body/female-sigh-01.m4a: not real stereo
+Human_Body/finger-snapping-01.m4a: weak quality, not real stereo
+Human_Body/hearbeat-2-01.m4a: lowest quality score
+Human_Body/heart-beat-01.m4a: lowest quality score
+Human_Body/heartbeat-01.m4a: lowest quality score
+Human_Body/heartbeat-slow-01.m4a: weak quality
+Human_Body/heavy-sigh-01.m4a: lowest quality score
+Human_Body/hiccup-01.m4a: weak quality
+Human_Body/hiccuping-01.m4a: weak quality
+Human_Body/human-heartbeat-01.m4a: lowest quality score
+Human_Body/inhaling-loudly-01.m4a: weak quality, not real stereo
+Human_Body/little-girl-sigh-01.m4a: weak quality
+Human_Body/male-cough-01.m4a: lowest quality score
+Human_Body/man-coughing-01.m4a: lowest quality score
+Human_Body/nose-blowing-01.m4a: lowest quality score
+Human_Body/real-heart-beat-01.m4a: not real stereo
+Human_Body/sickness-01.m4a: lowest quality score
+Human_Body/sigh-01.m4a: duplicate
+Human_Body/silly-snoring-01.m4a: lowest quality score
+Human_Body/slowed-breathing-01.m4a: lowest quality score
+Human_Body/sneeze-01.m4a: lowest quality score
+Human_Body/snoring-01.m4a: same effect twice, weak quality
+Human_Body/throat-clearing-01.m4a: lowest quality score
+Impacts_and_Crashes/Earthquake_Rumble.m4a: not real stereo
+Impacts_and_Crashes/Tree_Falling.m4a: same effect twice
+Impacts_and_Crashes/car-brake-crash-01.m4a: not real stereo
+Impacts_and_Crashes/earthquake-01.m4a: not real stereo
+Impacts_and_Crashes/gavel-banging-01.m4a: not real stereo
+Impacts_and_Crashes/gavel-bangs-4x-01.m4a: not real stereo
+Impacts_and_Crashes/judges-gavel-01.m4a: not real stereo
+Impacts_and_Crashes/pin-drop-01.m4a: weak quality
+Impacts_and_Crashes/rockslide-small-01.m4a: not real stereo
+Impacts_and_Crashes/snow-ball-01.m4a: weak quality
+Insects/121511__damonmensch__cricket-sound.m4a: not real stereo
+Insects/Fly_Buzz.m4a: not real stereo
+Insects/bee-01.m4a: not real stereo
+Insects/butterfly-01.m4a: weak quality
+Insects/crickets-at-night-01.m4a: weak quality
+Insects/crickets-chirping-at-night-01.m4a: not real stereo
+Insects/grasshopper-01.m4a: not real stereo
+Insects/mosquito-ringtone-01.m4a: weak quality, not real stereo
+Insects/termites-and-ants-01.m4a: weak quality
+Insects/wasp-01.m4a: not real stereo
+Kitchen_and_Household/122822__geodylabs__washing_machine.m4a: same effect twice
+Kitchen_and_Household/232837__musicboy9000__sound-5-microwave-bell.m4a: weak quality
+Kitchen_and_Household/365526__caitlin_100__pouring-water-from-the-kettle.m4a: lowest quality score
+Kitchen_and_Household/506270__f-r-a-g-i-l-e__spoon-on-a-bowl.m4a: weak quality, not real stereo
+Kitchen_and_Household/539611__robbyjames14__dishes-away-mus152.m4a: not real stereo
+Kitchen_and_Household/546174__rvgerxini__air-fan-loop.m4a: not real stereo
+Kitchen_and_Household/72915__jobe55__faucet.m4a: weak quality, not real stereo
+Kitchen_and_Household/Cooking_Chopping.m4a: lowest quality score
+Kitchen_and_Household/Dishes_Clinking.m4a: weak quality, not real stereo
+Kitchen_and_Household/Food_Processor_Chop.m4a: not real stereo
+Kitchen_and_Household/Pots_Pans_Clatter.m4a: same effect twice, not real stereo
+Kitchen_and_Household/Pots_Pans_Clatter_2.m4a: lowest quality score
+Kitchen_and_Household/Shower_Running.m4a: same effect twice
+Kitchen_and_Household/Shower_Running_2.m4a: lowest quality score
+Kitchen_and_Household/Toilet_Flush.m4a: lowest quality score
+Kitchen_and_Household/Toilet_Flush_Distant.m4a: lowest quality score
+Kitchen_and_Household/Vacuum_Cleaner.m4a: lowest quality score
+Kitchen_and_Household/Vacuum_Cleaner_2.m4a: same effect twice, not real stereo
+Kitchen_and_Household/Washing_Dishes.m4a: weak quality
+Kitchen_and_Household/Zipper_Slow.m4a: not real stereo
+Kitchen_and_Household/Zipper_Zip.m4a: not real stereo
+Kitchen_and_Household/baby-rattle-01.m4a: weak quality, not real stereo
+Kitchen_and_Household/bedspring-squeak-01.m4a: lowest quality score
+Kitchen_and_Household/chair-on-wood-01.m4a: lowest quality score
+Kitchen_and_Household/change-battery-01.m4a: weak quality
+Kitchen_and_Household/change-light-bulb-01.m4a: lowest quality score
+Kitchen_and_Household/chicken-frying-01.m4a: not real stereo
+Kitchen_and_Household/cracking-peanut-shells-01.m4a: lowest quality score
+Kitchen_and_Household/crushing-can-on-head-01.m4a: weak quality
+Kitchen_and_Household/cutlery-01.m4a: lowest quality score
+Kitchen_and_Household/cutlery-clank-01.m4a: lowest quality score
+Kitchen_and_Household/cutlery-drawer-01.m4a: not real stereo
+Kitchen_and_Household/dig-in-a-cat-litter-box-01.m4a: lowest quality score
+Kitchen_and_Household/dog-toy-squeaks-01.m4a: lowest quality score
+Kitchen_and_Household/drop-fork-01.m4a: lowest quality score
+Kitchen_and_Household/frying-chicken-01.m4a: lowest quality score
+Kitchen_and_Household/frying-pan-hit-01.m4a: lowest quality score
+Kitchen_and_Household/frying-pan-impact-01.m4a: not real stereo
+Kitchen_and_Household/hot-sizzling-01.m4a: lowest quality score
+Kitchen_and_Household/kettle-01.m4a: lowest quality score
+Kitchen_and_Household/kettle-whistle-01.m4a: weak quality, not real stereo
+Kitchen_and_Household/kettle-whistle-02.m4a: same effect twice, weak quality, not real stereo
+Kitchen_and_Household/large-metal-pan-2-01.m4a: not real stereo
+Kitchen_and_Household/large-metal-pot-1-01.m4a: not real stereo
+Kitchen_and_Household/making-espresso-01.m4a: not real stereo
+Kitchen_and_Household/muted-metal-pot-hit-01.m4a: not real stereo
+Kitchen_and_Household/plastic-bottle-crush-01.m4a: not real stereo
+Kitchen_and_Household/shampoo-hair-01.m4a: lowest quality score
+Kitchen_and_Household/spray-bottle-of-water-01.m4a: weak quality
+Kitchen_and_Household/spraying-deodorant-01.m4a: not real stereo
+Laughter/Baby_Laugh.m4a: same effect twice
+Laughter/Man_Laugh.m4a: not real stereo
+Laughter/Man_Laugh_Strong.m4a: not real stereo
+Laughter/creepy-laugh-01.m4a: not real stereo
+Laughter/evil-laugh-male-1-01.m4a: not real stereo
+Laughter/evil-laugh-male-4-01.m4a: not real stereo
+Laughter/happy-laughter-01.m4a: not real stereo
+Laughter/laugh-01.m4a: same effect twice
+Laughter/laugh-03.m4a: same effect twice, not real stereo
+Laughter/laugh-04.m4a: same effect twice
+Machines_and_Motors/Washing_Machine.m4a: same effect twice, not real stereo
+Machines_and_Motors/air-leaking-out-sound-01.m4a: weak quality
+Machines_and_Motors/can-opener-electric-01.m4a: lowest quality score
+Machines_and_Motors/dying-light-bulb-01.m4a: not real stereo
+Machines_and_Motors/electricity-01.m4a: weak quality
+Machines_and_Motors/industrial-sewing-machine-01.m4a: weak quality
+Machines_and_Motors/sewing-machine-1-01.m4a: not real stereo
+Machines_and_Motors/sewing-machine-2-01.m4a: not real stereo
+Machines_and_Motors/sewing-machine-3-01.m4a: not real stereo
+Machines_and_Motors/small-servo-motor-01.m4a: not real stereo
+Magic_and_Fantasy/magic-wand-noise-01.m4a: weak quality
+Magic_and_Fantasy/magical-01.m4a: weak quality
+Magic_and_Fantasy/merlin-01.m4a: lowest quality score
+Magic_and_Fantasy/mystic-chanting-1-01.m4a: not real stereo
+Magic_and_Fantasy/mystic-chanting-2-01.m4a: not real stereo
+Magic_and_Fantasy/mystic-chanting-3-01.m4a: not real stereo
+Magic_and_Fantasy/mystic-chanting-4-01.m4a: not real stereo
+Magic_and_Fantasy/shooting-star-01.m4a: weak quality
+Medical/dentist-drill-01.m4a: weak quality
+Medical/ecg-01.m4a: not real stereo
+Medical/heart-monitor-beep-01.m4a: same effect twice, weak quality, not real stereo
+Medical/heart-rate-monitor-flatline-01.m4a: weak quality
+Medical/hospital-ambience-01.m4a: not real stereo
+Metal_and_Chains/Chain_Rattling_Fence.m4a: weak quality, not real stereo
+Metal_and_Chains/chain-clink-01.m4a: weak quality
+Metal_and_Chains/chain-dropped-01.m4a: not real stereo
+Metal_and_Chains/chain-fence-jump-01.m4a: weak quality
+Metal_and_Chains/drop-metal-thing-01.m4a: not real stereo
+Metal_and_Chains/hitting-metal-01.m4a: not real stereo
+Metal_and_Chains/metal-clang-02.m4a: same effect twice
+Metal_and_Chains/metal-debris-falling-01.m4a: weak quality
+Metal_and_Chains/metal-drop-01.m4a: not real stereo
+Metal_and_Chains/small-chain-01.m4a: weak quality
+Monsters_and_Zombies/Monster_Growl.m4a: same effect twice, not real stereo
+Monsters_and_Zombies/dragon-bite-01.m4a: not real stereo
+Monsters_and_Zombies/monster-snarling-01.m4a: not real stereo
+Monsters_and_Zombies/pterodactyl-scream-01.m4a: not real stereo
+Monsters_and_Zombies/raptor-call-01.m4a: not real stereo
+Monsters_and_Zombies/t-rex-roar-01.m4a: not real stereo
+Monsters_and_Zombies/tyrannosaurus-rex-02.m4a: same effect twice
+Monsters_and_Zombies/velociraptor-call-01.m4a: not real stereo
+Monsters_and_Zombies/zombie-rising-01.m4a: lowest quality score
+Monsters_and_Zombies/zombie-talking-01.m4a: weak quality
+Music_and_Stingers/african-tribal-circle-01.m4a: not real stereo
+Music_and_Stingers/congo-drummer-01.m4a: weak quality
+Music_and_Stingers/drum-roll-01.m4a: same effect twice, not real stereo
+Music_and_Stingers/music-box-01.m4a: not real stereo
+Music_and_Stingers/psl-truck-jingle-01.m4a: lowest quality score
+Music_and_Stingers/sad-trombone-01.m4a: same effect twice
+Music_and_Stingers/winning-triumphal-fanfare-01.m4a: weak quality
+Paper_and_Office/Keyboard_Typing.m4a: same effect twice, weak quality
+Paper_and_Office/Page_Turn_2.m4a: same effect twice, not real stereo
+Paper_and_Office/hole-punch-01.m4a: not real stereo
+Paper_and_Office/page-flip-01.m4a: same effect twice, not real stereo
+Paper_and_Office/page-turn-01.m4a: same effect twice, weak quality, not real stereo
+Paper_and_Office/stapler-01.m4a: weak quality, not real stereo
+Paper_and_Office/stapling-paper-01.m4a: weak quality, not real stereo
+Paper_and_Office/tear-paper-01.m4a: not real stereo
+Paper_and_Office/typewriter-01.m4a: not real stereo
+Paper_and_Office/typewriter-and-bell-01.m4a: not real stereo
+Phone_and_Ringtones/Dial_Tone_String.m4a: not real stereo
+Phone_and_Ringtones/Phone_Old_Ringing.m4a: same effect twice, not real stereo
+Phone_and_Ringtones/Phone_Vibrate_Long.m4a: not real stereo
+Phone_and_Ringtones/busy-tone-01.m4a: not real stereo
+Phone_and_Ringtones/call-out-01.m4a: weak quality, not real stereo
+Phone_and_Ringtones/dial-tone-american-01.m4a: not real stereo
+Phone_and_Ringtones/flute-ringtone-tu-jo-nahi-01.m4a: not real stereo
+Phone_and_Ringtones/ringback-tone-01.m4a: weak quality, not real stereo
+Phone_and_Ringtones/ringing-phone-01.m4a: not real stereo
+Phone_and_Ringtones/telephone-ring-01.m4a: not real stereo
+Punches_and_Hits/Fight_Grunts.m4a: weak quality, not real stereo
+Punches_and_Hits/boxing-punches-01.m4a: not real stereo
+Punches_and_Hits/gut-punch-hook-01.m4a: not real stereo
+Punches_and_Hits/jab-01.m4a: not real stereo
+Punches_and_Hits/karate-kid-punch-01.m4a: weak quality
+Punches_and_Hits/kick-01.m4a: not real stereo
+Punches_and_Hits/punch-hd-01.m4a: not real stereo
+Punches_and_Hits/punch-or-whack-01.m4a: weak quality, not real stereo
+Punches_and_Hits/slap-01.m4a: not real stereo
+Punches_and_Hits/upper-cut-01.m4a: not real stereo
+Radio_and_Static/car-stereo-01.m4a: weak quality
+Radio_and_Static/cd-skipping-01.m4a: lowest quality score
+Radio_and_Static/dirty-record-skipping-01.m4a: weak quality
+Radio_and_Static/noise-01.m4a: lowest quality score
+Radio_and_Static/police-scanner-01.m4a: lowest quality score
+Radio_and_Static/radio-interruption-01.m4a: weak quality
+Radio_and_Static/skype-feedback-01.m4a: not real stereo
+Radio_and_Static/tape-deck-01.m4a: weak quality
+Radio_and_Static/tv-off-air-01.m4a: duplicate, weak quality, not real stereo
+Radio_and_Static/tv-static-01.m4a: lowest quality score
+Rain/34066__arctura__ambient-rain-light-near-drainpipe-loop.m4a: weak quality
+Rain/34067__arctura__ambient-rain-near-highway-loop.m4a: weak quality
+Rain/Rain_On_Window.m4a: not real stereo
+Rain/light-rain-and-crickets-01.m4a: lowest quality score
+Rain/pouring-rain-on-cement-01.m4a: lowest quality score
+Rain/rain-ending-01.m4a: lowest quality score
+Rain/rain-forest-01.m4a: lowest quality score
+Rain/rain-inside-house-01.m4a: weak quality, not real stereo
+Rain/rain-on-leaves-01.m4a: weak quality
+Rain/rain-under-umbrella-01.m4a: lowest quality score
+Religious/durood-05.m4a: same effect twice
+Religious/durood-06.m4a: same effect twice, not real stereo
+Robots/dying-robot-01.m4a: not real stereo
+Robots/evil-droid-01.m4a: not real stereo
+Robots/large-industrial-robot-01.m4a: not real stereo
+Robots/mechanical-arm-01.m4a: not real stereo
+Robots/robot-arm-moving-01.m4a: not real stereo
+Robots/robot-leg-moving-01.m4a: not real stereo
+Robots/sci-fi-robot-02.m4a: same effect twice
+Robots/strange-mechanical-sound-01.m4a: not real stereo
+Sci_Fi/alien-machine-gun-01.m4a: not real stereo
+Sci_Fi/alien-siren-01.m4a: not real stereo
+Sci_Fi/ima-firin-my-laser-01.m4a: weak quality, not real stereo
+Sci_Fi/laser-gun-01.m4a: not real stereo
+Sci_Fi/old-sub-sonar-01.m4a: not real stereo
+Sci_Fi/pew-pew-01.m4a: not real stereo
+Sci_Fi/ray-gun-01.m4a: not real stereo
+Sci_Fi/ufo-exit-01.m4a: not real stereo
+Sci_Fi/ufo-landing-02.m4a: same effect twice, not real stereo
+Sci_Fi/ufo-takeoff-01.m4a: not real stereo
+Sirens_and_Alarms/Fire_Truck_Siren.m4a: same effect twice, not real stereo
+Sirens_and_Alarms/Police_Siren.m4a: not real stereo
+Sirens_and_Alarms/alarm-alert-effect-01.m4a: not real stereo
+Sirens_and_Alarms/asian-air-raid-siren-01.m4a: not real stereo
+Sirens_and_Alarms/car-alarm-01.m4a: not real stereo
+Sirens_and_Alarms/industrial-alarm-01.m4a: not real stereo
+Sirens_and_Alarms/school-fire-alarm-01.m4a: not real stereo
+Sirens_and_Alarms/siren-01.m4a: not real stereo
+Sirens_and_Alarms/vehicle-alarm-01.m4a: not real stereo
+Sirens_and_Alarms/weather-alert-01.m4a: weak quality, not real stereo
+Slime_and_Squish/slime-01.m4a: lowest quality score
+Slime_and_Squish/slime-splash-01.m4a: lowest quality score
+Slime_and_Squish/squish-1-01.m4a: lowest quality score
+Slime_and_Squish/toxic-goo-01.m4a: lowest quality score
+Sports/ball-bounce-01.m4a: lowest quality score
+Sports/baseball-bat-swing-01.m4a: lowest quality score
+Sports/baseball-game-strike-01.m4a: lowest quality score
+Sports/bounce-01.m4a: lowest quality score
+Sports/bouncing-golf-ball-01.m4a: lowest quality score
+Sports/bouncy-bounce-01.m4a: lowest quality score
+Sports/hockey-puck-slap-01.m4a: not real stereo
+Sports/hockey-stick-slap-2-01.m4a: not real stereo
+Sports/marbles-01.m4a: lowest quality score
+Sports/playing-pool-01.m4a: not real stereo
+Swoosh_and_Transitions/161313__thenudo__in-style-of-dukes-hazzard.m4a: not real stereo
+Swoosh_and_Transitions/167683__minecast__flashbacktransition.m4a: lowest quality score
+Swoosh_and_Transitions/234799__richerlandtv__magic-pass-by.m4a: not real stereo
+Swoosh_and_Transitions/243752__tiger_v15__whooshes-whips-and-swooshes.m4a: weak quality
+Swoosh_and_Transitions/276912__pauldihor__transform.m4a: lowest quality score
+Swoosh_and_Transitions/347550__masgame__swoosh-sound-2.m4a: same effect twice, weak quality, not real stereo
+Swoosh_and_Transitions/353611__nightiknight__swish.m4a: weak quality
+Swoosh_and_Transitions/372512__navadaux__metallic-transition.m4a: lowest quality score
+Swoosh_and_Transitions/394878__deleted_user_6479820__high-pitched-bamboo-swish.m4a: weak quality
+Swoosh_and_Transitions/405456__mountain_man__slide-whoosh.m4a: lowest quality score
+Swoosh_and_Transitions/442339__tmpz_1__simple-swoosh.m4a: weak quality, not real stereo
+Swoosh_and_Transitions/448279__studio-klanknl__swoopoff.m4a: weak quality
+Swoosh_and_Transitions/450108__psyckoze__radio-transition.m4a: not real stereo
+Swoosh_and_Transitions/486952__nathanmanaker__harp-flourish.m4a: lowest quality score
+Swoosh_and_Transitions/494981__original_sound__risers-horror-whooshes-tension-builder-1.m4a: same effect twice
+Swoosh_and_Transitions/494984__original_sound__cinematic-trailer-risers-1.m4a: lowest quality score
+Swoosh_and_Transitions/494986__original_sound__risers-horror-whooshes-tension-builder-2.m4a: lowest quality score
+Swoosh_and_Transitions/517877__the_real_not_important__swoosh_low.m4a: weak quality, not real stereo
+Swoosh_and_Transitions/535554__xhale303__impact-downer.m4a: lowest quality score
+Swoosh_and_Transitions/585257__lesaucisson__swoosh-1.m4a: weak quality
+Swoosh_and_Transitions/587613__le-media__jet-sweep.m4a: lowest quality score
+Swoosh_and_Transitions/626440__prepperaction__swoosh-sound.m4a: not real stereo
+Swoosh_and_Transitions/651683__zypce__remorse-female.m4a: lowest quality score
+Swoosh_and_Transitions/66355__inspiredfunk__riddim-reverse-100bps.m4a: lowest quality score
+Swoosh_and_Transitions/679967__greysounds__podcast-transition-sound-effect-kramer.m4a: lowest quality score
+Swoosh_and_Transitions/683096__florianreichelt__woosh.m4a: same effect twice
+Swoosh_and_Transitions/683101__florianreichelt__quick-woosh.m4a: weak quality
+Swoosh_and_Transitions/684606__geoff-bremner-audio__musical-transition-effect-tonal-pad-ambient-evolving.m4a: lowest quality score
+Swoosh_and_Transitions/706991__newlocknew__uimisc_robo-morphing-transition_em.m4a: lowest quality score
+Swoosh_and_Transitions/746703__3ag1e__space-station-siren-riser1.m4a: lowest quality score
+Swoosh_and_Transitions/749774__rescopicsound__airy-whoosh-soft-wind.m4a: lowest quality score
+Swoosh_and_Transitions/749791__rescopicsound__eerie-whoosh-anxiety.m4a: lowest quality score
+Swoosh_and_Transitions/749801__rescopicsound__fantasy-whoosh-ghostly-fast.m4a: lowest quality score
+Swoosh_and_Transitions/749814__rescopicsound__watery-whoosh-fizzy-slow.m4a: lowest quality score
+Swoosh_and_Transitions/757504__dadudmc__that-one-riser.m4a: weak quality
+Swoosh_and_Transitions/789075__omzig__deep-whoosh-speed-ramp.m4a: weak quality
+Swoosh_and_Transitions/790705__cbrews__cinematic-drum-reverse.m4a: weak quality
+Swoosh_and_Transitions/860376__deqsterslab__whoosh-single-dry.m4a: not real stereo
+Swoosh_and_Transitions/863792__waffleguy__datamoshglitch-sounds.m4a: not real stereo
+Swoosh_and_Transitions/electrical-sweep-01.m4a: not real stereo
+Swoosh_and_Transitions/fast-forward-01.m4a: weak quality, not real stereo
+Swoosh_and_Transitions/flyby-01.m4a: not real stereo
+Swoosh_and_Transitions/swoosh-game-02.m4a: same effect twice, not real stereo
+Swoosh_and_Transitions/swoosh-pack-02.m4a: same effect twice
+Swoosh_and_Transitions/swoosh-pack-03.m4a: same effect twice, not real stereo
+Swoosh_and_Transitions/swoosh-pack-04.m4a: same effect twice
+Swoosh_and_Transitions/swoosh-pack-05.m4a: same effect twice
+Swoosh_and_Transitions/swoosh-pack-06.m4a: same effect twice
+Swoosh_and_Transitions/swoosh-pack-07.m4a: same effect twice, weak quality
+Swoosh_and_Transitions/woosh-01.m4a: same effect twice, weak quality, not real stereo
+Swords_and_Archery/329787__visualasylum__unsheathing-a-sword.m4a: not real stereo
+Swords_and_Archery/380488__deleted_user_6479820__sword-swipes.m4a: weak quality, not real stereo
+Swords_and_Archery/521030__podcapocalipsis__stabbing-stab-knife.m4a: weak quality, not real stereo
+Swords_and_Archery/611766__sam300productions__sword-swings.m4a: weak quality, not real stereo
+Swords_and_Archery/Knife_Stab_Melon.m4a: not real stereo
+Swords_and_Archery/Sword_Clash.m4a: same effect twice
+Swords_and_Archery/Sword_Unsheath_2.m4a: same effect twice, not real stereo
+Swords_and_Archery/flame-arrow-01.m4a: not real stereo
+Swords_and_Archery/ninja-samurai-sword-01.m4a: not real stereo
+Swords_and_Archery/sword-swing-01.m4a: weak quality
+Thunder/345920__dragisharambo21__thunder.m4a: same effect twice, not real stereo
+Thunder/Thunder_Clap_2.m4a: same effect twice
+Thunder/thunder-01.m4a: same effect twice
+Thunder/thunder-02-01.m4a: not real stereo
+Thunder/thunder-own-b-01.m4a: same effect twice
+Thunder/thunder-storm-01.m4a: same effect twice
+Thunder/thunder-storm-02.m4a: same effect twice
+Thunder/thunder-storm-03.m4a: same effect twice
+Thunder/thunder-strong-02.m4a: same effect twice
+Thunder/thunder-strong-03.m4a: same effect twice
+Tools/air-wrench-short-01.m4a: not real stereo
+Tools/buzzsaw-01.m4a: not real stereo
+Tools/chopping-wood-01.m4a: weak quality, not real stereo
+Tools/chopping-wood-2-01.m4a: not real stereo
+Tools/cordless-drill-2-01.m4a: not real stereo
+Tools/cutting-tree-limb-01.m4a: not real stereo
+Tools/electric-table-saw-01.m4a: not real stereo
+Tools/hammering-02.m4a: same effect twice, not real stereo
+Tools/splitting-wood-01.m4a: weak quality, not real stereo
+Tools/tattoo-gun-01.m4a: weak quality
+Trains_Boats_and_Planes/Airplane_Flyover_Heathrow.m4a: not real stereo
+Trains_Boats_and_Planes/Helicopter_Engine.m4a: lowest quality score
+Trains_Boats_and_Planes/Jet_Takeoff_2.m4a: same effect twice, not real stereo
+Trains_Boats_and_Planes/Train_Horn_And_Bell.m4a: lowest quality score
+Trains_Boats_and_Planes/boat-01.m4a: weak quality, not real stereo
+Trains_Boats_and_Planes/cargo-plane-cabin-ambiance-01.m4a: not real stereo
+Trains_Boats_and_Planes/helicopter-01.m4a: not real stereo
+Trains_Boats_and_Planes/propeller-01.m4a: not real stereo
+Trains_Boats_and_Planes/submarine-diving-01.m4a: not real stereo
+Trains_Boats_and_Planes/train-wheels-grinding-01.m4a: lowest quality score
+Voice_Reactions/ahhh-pleasantly-surprised-01.m4a: lowest quality score
+Voice_Reactions/angry-01.m4a: lowest quality score
+Voice_Reactions/apprehensive-01.m4a: lowest quality score
+Voice_Reactions/aww-01.m4a: lowest quality score
+Voice_Reactions/aww-sympathy-01.m4a: lowest quality score
+Voice_Reactions/groan-01.m4a: lowest quality score
+Voice_Reactions/shush-01.m4a: lowest quality score
+Voice_Reactions/shush-short-01.m4a: lowest quality score
+Voice_Reactions/thought-01.m4a: weak quality
+Voice_Reactions/woah-male-01.m4a: not real stereo
+Voices_and_Phrases/0-9-male-vocalized-01.m4a: weak quality
+Voices_and_Phrases/7-days-01.m4a: lowest quality score
+Voices_and_Phrases/abcdefg-01.m4a: lowest quality score
+Voices_and_Phrases/angry-pirate-01.m4a: lowest quality score
+Voices_and_Phrases/bye-bye-01.m4a: lowest quality score
+Voices_and_Phrases/bye-bye-son-01.m4a: lowest quality score
+Voices_and_Phrases/can-you-hear-me-now-01.m4a: not real stereo
+Voices_and_Phrases/cartoon-voice-baritone-01.m4a: not real stereo
+Voices_and_Phrases/count-of-three-01.m4a: lowest quality score
+Voices_and_Phrases/count-off-01.m4a: lowest quality score
+Voices_and_Phrases/counting-to-10-01.m4a: lowest quality score
+Voices_and_Phrases/davie-jones-01.m4a: lowest quality score
+Voices_and_Phrases/good-nite-01.m4a: lowest quality score
+Voices_and_Phrases/goodbye-01.m4a: lowest quality score
+Voices_and_Phrases/goodbye-02.m4a: same effect twice
+Voices_and_Phrases/hello-01.m4a: same effect twice
+Voices_and_Phrases/hello-02.m4a: lowest quality score
+Voices_and_Phrases/hello-son-01.m4a: lowest quality score
+Voices_and_Phrases/hi-can-i-take-your-order-01.m4a: lowest quality score
+Voices_and_Phrases/im-superman-01.m4a: lowest quality score
+Voices_and_Phrases/kid-says-hey-4x-01.m4a: lowest quality score
+Voices_and_Phrases/little-girl-01.m4a: lowest quality score
+Voices_and_Phrases/little-girl-talking-01.m4a: lowest quality score
+Voices_and_Phrases/merry-christmas-01.m4a: lowest quality score
+Voices_and_Phrases/no-dear-01.m4a: lowest quality score
+Voices_and_Phrases/please-02.m4a: same effect twice
+Voices_and_Phrases/please-open-the-door-01.m4a: weak quality
+Voices_and_Phrases/steve-calling-01.m4a: not real stereo
+Voices_and_Phrases/voice-01.m4a: same effect twice, not real stereo
+Voices_and_Phrases/voice-02.m4a: same effect twice, not real stereo
+Voices_and_Phrases/voice-03.m4a: same effect twice
+Voices_and_Phrases/voice-04.m4a: same effect twice, not real stereo
+Voices_and_Phrases/voice-05.m4a: same effect twice, not real stereo
+Voices_and_Phrases/voice-06.m4a: same effect twice, not real stereo
+Voices_and_Phrases/voice-08.m4a: same effect twice
+Voices_and_Phrases/voice-09.m4a: same effect twice, not real stereo
+Voices_and_Phrases/voice-10.m4a: same effect twice
+Voices_and_Phrases/voice-11.m4a: same effect twice, not real stereo
+Voices_and_Phrases/voice-12.m4a: same effect twice
+Voices_and_Phrases/voice-13.m4a: same effect twice, not real stereo
+Voices_and_Phrases/voice-14.m4a: same effect twice, not real stereo
+Voices_and_Phrases/voice-15.m4a: same effect twice, not real stereo
+Voices_and_Phrases/voice-16.m4a: same effect twice, not real stereo
+Voices_and_Phrases/voice-17.m4a: same effect twice, not real stereo
+Voices_and_Phrases/voice-18.m4a: same effect twice
+Voices_and_Phrases/voice-19.m4a: same effect twice, not real stereo
+Voices_and_Phrases/voice-20.m4a: same effect twice, not real stereo
+Voices_and_Phrases/voice-21.m4a: same effect twice, not real stereo
+Voices_and_Phrases/voice-ruko-jara-01.m4a: not real stereo
+Voices_and_Phrases/yoda-01.m4a: lowest quality score
+Water/164050__mullnet__pouring_water.m4a: lowest quality score
+Water/196676__soundmary__big-wave-splash.m4a: not real stereo
+Water/360634__jofae__8-bit-beach-wave.m4a: not real stereo
+Water/371715__iamgiorgio__f6_hose.m4a: lowest quality score
+Water/39831__arctura__ambient-loop-river-water-by-field.m4a: weak quality
+Water/533146__mattfinarelli__drop-water.m4a: weak quality, not real stereo
+Water/533147__mattfinarelli__bubbling.m4a: weak quality
+Water/621173__ibrizie__bucket-of-water-spilled.m4a: weak quality
+Water/625161__oldhiccup__falling-water.m4a: lowest quality score
+Water/628350__urkki69__jump-into-water.m4a: lowest quality score
+Water/Ocean_Waves.m4a: lowest quality score
+Water/River_Water_Flow.m4a: lowest quality score
+Water/Water_Dripping.m4a: not real stereo
+Water/Water_Drips_Cave.m4a: weak quality
+Water/Water_Pouring_Slow.m4a: not real stereo
+Water/Water_Pouring_Slow_2.m4a: same effect twice, weak quality, not real stereo
+Water/Waterfall_Large.m4a: lowest quality score
+Water/Waterfall_Small.m4a: lowest quality score
+Water/babbling-brook-01.m4a: lowest quality score
+Water/bathroom-sink-01.m4a: lowest quality score
+Water/beach-waves-01.m4a: same effect twice
+Water/beach-waves-02.m4a: lowest quality score
+Water/fish-splashing-01.m4a: lowest quality score
+Water/fishtank-bubbles-2-01.m4a: not real stereo
+Water/having-a-shower-01.m4a: weak quality
+Water/kitchen-sink-01.m4a: not real stereo
+Water/large-waterfall-01.m4a: lowest quality score
+Water/liquid-01.m4a: not real stereo
+Water/ocean-waves-01.m4a: same effect twice
+Water/ocean-waves-02.m4a: same effect twice
+Water/river-01.m4a: not real stereo
+Water/river-noise-01.m4a: not real stereo
+Water/rogue-wave-3-01.m4a: lowest quality score
+Water/splash-rock-in-lake-01.m4a: not real stereo
+Water/stream-noise-01.m4a: weak quality, not real stereo
+Water/tidal-wave-01.m4a: lowest quality score
+Water/underwater-01.m4a: not real stereo
+Water/water-01.m4a: lowest quality score
+Water/water-churning-01.m4a: not real stereo
+Water/water-down-drain-01.m4a: weak quality
+Water/water-down-gutter-2-01.m4a: lowest quality score
+Water/water-drop-01.m4a: not real stereo
+Water/water-drop-low-01.m4a: not real stereo
+Water/water-drop-sound-high-01.m4a: not real stereo
+Water/water-droplet-01.m4a: weak quality, not real stereo
+Water/water-flow-01.m4a: lowest quality score
+Water/water-fountain-noise-01.m4a: not real stereo
+Water/water-noise-01.m4a: not real stereo
+Water/water-splash-01.m4a: not real stereo
+Water/waterfall-02.m4a: same effect twice, not real stereo
+Water_Birds/23246__acclivity__gullsbythesea.m4a: lowest quality score
+Water_Birds/67354__bidone__flamingo.m4a: weak quality
+Water_Birds/Ducks_Quacking.m4a: not real stereo
+Water_Birds/canadian-geese-01.m4a: not real stereo
+Water_Birds/canadian-geese-honk-01.m4a: lowest quality score
+Water_Birds/ducks-landing-in-water-01.m4a: not real stereo
+Water_Birds/killdeer-bird-call-01.m4a: not real stereo
+Water_Birds/pelican-chick-01.m4a: not real stereo
+Water_Birds/seabirds-at-oceans-edge-01.m4a: not real stereo
+Water_Birds/shorebirds-talking-on-beach-01.m4a: not real stereo
+Whistles/Referee_Whistle.m4a: same effect twice, weak quality, not real stereo
+Whistles/police-whistle-01.m4a: lowest quality score
+Whistles/whistle-01.m4a: weak quality, not real stereo
+Wind/180328__aeonemi__soft-wind-blowing.m4a: lowest quality score
+Wind/368470__gpugh__wind_mixdown.m4a: not real stereo
+Wind/536283__rg2cents__short-wind.m4a: lowest quality score
+Wind/Wind_Howling_Window.m4a: not real stereo
+Wind/tornado-01.m4a: not real stereo
+Wind/wind-02.m4a: same effect twice
+Wind/wind-03.m4a: same effect twice, weak quality
+Wind/wind-blowing-01.m4a: weak quality
+Wind/wind-howl-01.m4a: lowest quality score
+Wind/windy-01.m4a: weak quality

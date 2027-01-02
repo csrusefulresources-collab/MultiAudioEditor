@@ -12,8 +12,8 @@ android {
         applicationId = "com.multiaudio.editor"
         minSdk = 26
         targetSdk = 34
-        versionCode = 34
-        versionName = "2.8"
+        versionCode = 35
+        versionName = "2.9"
     }
 
     buildTypes {
